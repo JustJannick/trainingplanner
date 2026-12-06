@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // You, the owner: always allowed, and the only one who can approve people.
+    // Replace PASTE_YOUR_USER_ID with your User UID from Firebase console > Authentication > Users.
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'PASTE_YOUR_USER_ID';
+    }
+
+    // Everyone else needs an approved entry in appAccess.
+    function isApproved() {
+      return isOwner() || (request.auth != null
+        && exists(/databases/$(database)/documents/appAccess/$(request.auth.uid))
+        && get(/databases/$(database)/documents/appAccess/$(request.auth.uid)).data.status == 'approved');
+    }
+
+    // Each person's own data (justTrain and Accomplishments): only them, and only once approved.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid && isApproved();
+    }
+
+    // Access requests. A new person can only ask for access for themselves;
+    // only the owner can see the list and approve, deny or remove people.
+    match /appAccess/{uid} {
+      allow get: if isOwner() || (request.auth != null && request.auth.uid == uid);
+      allow list, update, delete: if isOwner();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['status', 'email', 'name', 'requestedAt', 'apps']);
+    }
+  }
+}

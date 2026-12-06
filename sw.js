@@ -1,10 +1,10 @@
 // justTrain service worker: makes the app installable and usable offline.
 // Bump VERSION on every release so installed apps notice the update and show "Update now".
-const VERSION = '2026-11-25.5';
+const VERSION = '2026-12-06.1';
 const SHELL = 'tp-shell-' + VERSION;
 const MEDIA = 'tp-media-1';
 const FONTS = 'tp-fonts-1';
-const FILES = ['./', 'index.html', 'fb.js', 'config.js', 'manifest.webmanifest', 'lib/ex.json',
+const FILES = ['./', 'index.html', 'fb.js', 'access.js', 'config.js', 'manifest.webmanifest', 'lib/ex.json',
   'img/bg.webp', 'icons/jt2-192.png', 'icons/jt2-512.png', 'icons/jt2-apple-180.png'];
 
 self.addEventListener('install', e => {

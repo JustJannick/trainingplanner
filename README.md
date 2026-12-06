@@ -20,14 +20,39 @@ Exercise data, photos and instructions come from [Free Exercise DB](https://gith
 
 ## Data model (Cloud Firestore)
 
-Everything lives under `users/{uid}/`, and the security rules only let a signed-in user read or write their own folder:
+Everything lives under `users/{uid}/`. The security rules only let a signed-in user read or write their own folder, and only once the owner has approved them (Accomplishments shares this project and these rules). New people who sign in get a request in `appAccess/{uid}` and see a "waiting for approval" screen (`access.js`) until the owner approves them from **Account → Manage access**:
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // You, the owner: always allowed, and the only one who can approve people.
+    // Replace PASTE_YOUR_USER_ID with your User UID from Firebase console > Authentication > Users.
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'PASTE_YOUR_USER_ID';
+    }
+
+    // Everyone else needs an approved entry in appAccess.
+    function isApproved() {
+      return isOwner() || (request.auth != null
+        && exists(/databases/$(database)/documents/appAccess/$(request.auth.uid))
+        && get(/databases/$(database)/documents/appAccess/$(request.auth.uid)).data.status == 'approved');
+    }
+
+    // Each person's own data (justTrain and Accomplishments): only them, and only once approved.
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && request.auth.uid == uid && isApproved();
+    }
+
+    // Access requests. A new person can only ask for access for themselves;
+    // only the owner can see the list and approve, deny or remove people.
+    match /appAccess/{uid} {
+      allow get: if isOwner() || (request.auth != null && request.auth.uid == uid);
+      allow list, update, delete: if isOwner();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['status', 'email', 'name', 'requestedAt', 'apps']);
     }
   }
 }

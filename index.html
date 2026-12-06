@@ -372,6 +372,7 @@ main{padding-bottom:110px}
 <div class="updbar" id="updbar" role="status" hidden><span>A new version of the app is ready.</span><button class="btn sm" data-act="doupdate">Update now</button></div>
 <script src="config.js"></script>
 <script src="fb.js"></script>
+<script src="access.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s);
@@ -720,7 +721,7 @@ function vSetup(){
 <section class="panel"><h3>Folders</h3><p class="hint">One folder per gym keeps each trainer’s programme together. Colours follow competition plates.</p>${c.folders.map(f=>{const n=Object.values(S.workouts).filter(w=>w.folder===f.id).length;return `<div class="frow"><i class="plate" style="--p:${plateC(f.color)}"></i><input data-fid="${esc(f.id)}" data-ff="name" value="${esc(f.name)}" aria-label="Folder name" maxlength="40"><select data-fid="${esc(f.id)}" data-ff="color" aria-label="Folder colour">${PLATES.map(p=>`<option value="${p.k}"${p.k===f.color?' selected':''}>${p.n}</option>`).join('')}</select><button class="btn sm danger" data-act="delfolder" data-fid="${esc(f.id)}"${n||c.folders.length<2?' disabled':''} title="${n?'Move or delete its workouts first':'Delete folder'}">Delete</button></div>`}).join('')}<button class="btn" data-act="addfolder">+ Add folder</button></section>
 ${goalsPanel()}<section class="panel"><h3>Weight unit</h3><div class="seg" role="group" aria-label="Weight unit">${['lb','kg'].map(u=>`<button data-act="unit" data-u="${u}" aria-pressed="${c.unit===u}">${u}</button>`).join('')}</div><p class="hint">This changes the label only. Numbers you already entered stay as they are.</p></section>
 <section class="panel"><h3>Backup</h3><p class="hint">Your data is already stored in your account. A backup file is an extra copy you can keep anywhere, and it’s also how you bring data in from the Claude version.</p><div class="row"><button class="btn" data-act="savebk">Save backup file</button><label class="btn">Restore from file<input type="file" id="bkf" accept=".json,application/json" hidden></label><button class="btn" data-act="copybk">Copy as text</button><button class="btn" data-act="restore">Restore from the box</button></div><textarea id="bk" rows="4" placeholder="Paste a backup here to restore it" aria-label="Backup text"></textarea></section>
-<section class="panel"><h3>Account</h3><p class="hint">Signed in as <b>${esc(U.email||'you')}</b>. Everything syncs to each phone or computer where you sign in with this account, and works offline too.</p><button class="btn" data-act="signout">Sign out</button><p class="src">App version ${esc(APPV)}</p></section></div>`;
+<section class="panel"><h3>Account</h3><p class="hint">Signed in as <b>${esc(U.email||'you')}</b>. Everything syncs to each phone or computer where you sign in with this account, and works offline too.</p><button class="btn" data-act="signout">Sign out</button>${window.AccessGate&&AccessGate.isOwner()?`<button class="btn" data-act="access">Manage access${AccessGate.waiting()?` (${AccessGate.waiting()} waiting)`:''}</button>`:''}<p class="src">App version ${esc(APPV)}</p></section></div>`;
 }
 function allNames(){const m=new Map();const add=n=>{const k=key(n);if(k&&!m.has(k))m.set(k,String(n).trim())};Object.values(S.workouts).forEach(w=>(w.ex||[]).forEach(e=>add(e.name)));sessList().forEach(s=>(s.ex||[]).forEach(e=>add(e.name)));COMMON.forEach(add);return [...m.values()].sort((a,b)=>a.localeCompare(b))}
 function render(){
@@ -1089,6 +1090,7 @@ const ACT={
  esign:()=>emailAuth('in'),
  ecreate:()=>emailAuth('new'),
  ereset:()=>emailAuth('reset'),
+ access:()=>{if(window.AccessGate)AccessGate.openPanel()},
  signout:async()=>{const r=await ask('Sign out?','<p>Your data stays safe in your account. Sign in again to see it.</p>',[['cancel','Cancel'],['ok','Sign out','pri']]);if(r.k!=='ok')return;try{localStorage.removeItem('tp.active')}catch(e){}FB.signOut(auth)},
  savebk:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));a.download='justtrain-backup-'+ds(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Backup file saved to your downloads')},
  doupdate:()=>{if(U.upd)U.upd.postMessage('skip');else location.reload()},
@@ -1112,7 +1114,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-11-25.5';
+const APPV='2026-12-06.1';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
@@ -1171,9 +1173,13 @@ function start(){
  auth=FB.getAuth(app);
  try{fs=FB.initializeFirestore(app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()}),ignoreUndefinedProperties:true})}
  catch(e){fs=FB.initializeFirestore(app,{ignoreUndefinedProperties:true})}
+ // New accounts need the owner's approval before they can use the app (see access.js and the Firestore rules)
+ if(window.AccessGate)AccessGate.init({FB,fs,app:'justTrain',signOut:()=>FB.signOut(auth),accent:'var(--pri)',accentInk:'#fff',font:'Barlow,system-ui,sans-serif'});
  FB.onAuthStateChanged(auth,user=>{
-  if(user){if(U.uid===user.uid)return;U.uid=user.uid;U.email=user.email||'';db=fbDb(fs,user.uid);mode='cloud';U.ready=false;render();subscribe();loadActive()}
-  else{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;U.uid=null;U.email='';mode='out';S.cfg=null;S.videos=null;VIDX=null;S.workouts={};S.plan={};S.sessions={};S.active=null;IDX=null;U.sheet=null;renderSheet();U.ready=true;render()}
+  if(user){if(U.uid===user.uid)return;U.uid=user.uid;U.email=user.email||'';db=fbDb(fs,user.uid);mode='cloud';U.ready=false;render();
+   const go=()=>{if(U.uid!==user.uid)return;subscribe();loadActive();render()};
+   if(window.AccessGate)AccessGate.check(user).then(go);else go()}
+  else{if(window.AccessGate)AccessGate.reset();unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;U.uid=null;U.email='';mode='out';S.cfg=null;S.videos=null;VIDX=null;S.workouts={};S.plan={};S.sessions={};S.active=null;IDX=null;U.sheet=null;renderSheet();U.ready=true;render()}
  });
 }
 start();
