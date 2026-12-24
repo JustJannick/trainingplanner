@@ -62,6 +62,7 @@ service cloud.firestore {
 - `cfg/active`: the workout in progress, if any
 - `cfg/videos`: your own YouTube videos, `list` of `{k, name, url}` where `k` is the exercise name in lower case, or `lib:<library id>` for one saved from the Exercises tab
 - `photos/{id}`: your own photos, one per document: `{k, name, data, th, w, h, upd}`. `k` is the exercise name in lower case, `data` a JPEG (max 1280 px) and `th` a small thumbnail, both as data URLs, so no Firebase Storage is needed. Up to 6 per exercise
+- Your own videos are `photos/{id}` documents with `kind: 'v'`, a poster frame in `data`, and `dur, size, mime, parts`. The video itself is split into `vparts/{id}-{n}` documents of about 680 KB (`{v, i, d}`, base64). Files over 5 MB, or not MP4/WebM, are shrunk in the browser first (720 px, played through once and re-recorded, up to 90 seconds). Up to 3 per exercise. Backup files leave videos out
 - An exercise's `lib` is a Free Exercise DB id, empty for the automatic name match, or `-` when library photos are turned off
 - `workouts/{id}`: workout templates (`ex` = exercises, each with `sets`, `rest`, `ss` = superset with next, `lib` = linked library exercise id, `focus` = str/end/mob/sta override; empty means auto-detected from the name, type and library category, with stretches counted as mobility)
 - `plan/{YYYY-MM-DD}`: workouts scheduled on a day

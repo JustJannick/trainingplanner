@@ -247,6 +247,16 @@ img[data-m]{background:#fff}
 .phgrid.n2 img{width:100%;max-height:none}
 .phgrid .phx{position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--red);font-size:16px;line-height:1}
 .phbusy{opacity:.6;pointer-events:none}
+.vids{display:grid;gap:10px;margin:10px 0}
+.vids figure{position:relative;margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.vids video{display:block;width:100%;height:auto;max-height:480px;background:#000}
+.vids .phx{position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--red);font-size:16px;line-height:1}
+.verr{position:absolute;left:8px;bottom:8px;right:50px;margin:0;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.92);color:var(--red);font-size:14px}
+.vwait{margin:8px 0;font-weight:600}
+.vjob{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;display:flex;gap:12px;align-items:center;width:min(440px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.vjob video{flex:none;width:96px;height:64px;object-fit:cover;border-radius:8px;background:#000}
+.vjob span{font-size:14px;line-height:1.35}.vjob b{display:block;font-size:16px}
+@media (max-width:700px){.vjob{bottom:92px}}
 .vidadd .row input{flex:1 1 220px}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .lex .thumb{width:72px;height:48px}
@@ -545,12 +555,29 @@ async function shrinkImg(file,max,q){
  if(src.close)src.close();if(url)URL.revokeObjectURL(url);
  return {data:c.toDataURL('image/jpeg',q),w,h};
 }
-const PH_MAX=6;
+const PH_MAX=6,VID_MAX=3,VID_SEC=90,VID_RAW=5e6,VID_BIG=9e6,VPART=680000;
+const isVid=p=>!!p&&p.kind==='v';
+const toB64=u8=>{let t='';for(let i=0;i<u8.length;i+=0x8000)t+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(t)};
+const fromB64=b=>{const t=atob(b),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+/* write a document that isn't kept in S (video pieces) */
+function rawSet(path,data){if(!db)return Promise.reject(new Error('no db'));pend++;syncErr=false;setSync();const r=db.doc(path);
+ return (data?r.set(data):r.delete()).then(()=>{pend--;setSync()},e=>{pend--;syncErr=true;setSync();throw e})}
+function addMedia(files){
+ const c=U.lctx||{},k=key(c.name);if(!k||c.where==='lib')return;
+ const all=[...(files||[])],vids=all.filter(f=>/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm|mkv|3gp)$/i.test(f.name||'')),imgs=all.filter(f=>!vids.includes(f));
+ if(!vids.length)return addPhotos(imgs);
+ if(imgs.length)addPhotos(imgs);
+ if(!db){toast('Sign in to add videos');return}
+ const room=VID_MAX-ownPhotos(c.name).filter(isVid).length-VQ.filter(j=>j.k===k).length;
+ if(room<=0){toast('Up to '+VID_MAX+' videos per exercise. Remove one first.');return}
+ vids.slice(0,room).forEach(f=>queueVideo(f,k,String(c.name).trim()));
+ if(vids.length>room)toast('Only '+VID_MAX+' videos fit per exercise');
+}
 async function addPhotos(files){
  const c=U.lctx||{},k=key(c.name);if(!k||c.where==='lib')return;
  const list=[...(files||[])].filter(f=>f&&(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name||'')));
- if(!list.length){toast('Pick a picture file, like a JPG or PNG');return}
- const room=PH_MAX-ownPhotos(c.name).length;if(room<=0){toast('Up to '+PH_MAX+' photos per exercise. Remove one first.');return}
+ if(!list.length){toast('Pick a picture or video file, like a JPG, PNG or MP4');return}
+ const room=PH_MAX-ownPhotos(c.name).filter(p=>!isVid(p)).length;if(room<=0){toast('Up to '+PH_MAX+' photos per exercise. Remove one first.');return}
  const box=$('#ownph');if(box)box.classList.add('phbusy');toast(list.length>1?'Adding photos…':'Adding photo…');
  let n=0,bad=0;
  for(const f of list.slice(0,room)){
@@ -561,12 +588,91 @@ async function addPhotos(files){
  renderLib();refreshHow();
  toast(n?(n>1?n+' photos added':'Photo added')+(bad?' · '+bad+' couldn’t be read':'')+(list.length>room?' · only '+PH_MAX+' fit':''):'That picture couldn’t be read here. Try a JPG or PNG.');
 }
+/* ---- your own videos: shrunk in the browser, stored in pieces under vparts/{id}-{n} ---- */
+const VQ=[];let VJOB=null;const VURL=new Map(),VLOAD=new Map();
+function queueVideo(f,k,name){VQ.push({f,k,name});renderLib();if(!VJOB)nextVideo()}
+async function nextVideo(){
+ const j=VQ[0];if(!j){VJOB=null;return}VJOB=j;
+ try{await makeVideo(j);toast('Video added to “'+j.name+'”')}
+ catch(e){const m=e&&e.message;toast(m==='long'?'That video is longer than '+VID_SEC+' seconds. Trim it on your phone first, then add it.':m==='big'?'That video is still too large after shrinking. Try a shorter clip.':m==='norec'?'This browser can’t shrink videos. Use an MP4 under 5 MB, or try Chrome.':'That video couldn’t be read here. Try an MP4 from your phone.')}
+ finally{const el=$('#vjob');if(el)el.remove();VQ.shift();VJOB=null;renderLib();refreshHow();if(VQ.length)nextVideo()}
+}
+function vidOpen(f){return new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.dataset.u=u;
+ const to=setTimeout(()=>rej(new Error('decode')),30000);v.onerror=()=>{clearTimeout(to);rej(new Error('decode'))};
+ v.onloadeddata=async()=>{clearTimeout(to);if(!v.videoWidth){rej(new Error('decode'));return}
+  if(!isFinite(v.duration)){await new Promise(r=>{v.ondurationchange=()=>{if(isFinite(v.duration))r()};v.currentTime=1e101;setTimeout(r,3000)});v.ondurationchange=null}res(v)};
+ v.src=u})}
+const seekTo=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.02){r();return}const to=setTimeout(r,4000);v.onseeked=()=>{clearTimeout(to);v.onseeked=null;r()};v.currentTime=t});
+function vframe(v,max,q){const w0=v.videoWidth,h0=v.videoHeight,k=Math.min(1,max/Math.max(w0,h0)),w=Math.max(2,Math.round(w0*k)),h=Math.max(2,Math.round(h0*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);return {data:c.toDataURL('image/jpeg',q),w,h}}
+function recType(){if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return '';
+ return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||''}
+async function shrinkVideo(v,dur,onp){
+ const mt=recType();if(!mt)throw new Error('norec');
+ const k=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight)),w=Math.max(2,Math.round(v.videoWidth*k/2)*2),h=Math.max(2,Math.round(v.videoHeight*k/2)*2);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const stream=c.captureStream(30);
+ let ac=null;
+ try{ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,400))]);
+  if(ac.state==='running'){const src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));v.muted=false}
+  else{ac.close();ac=null}}catch(e){ac=null}
+ const vb=Math.max(350000,Math.min(1200000,Math.round(5.6e6*8/Math.max(dur,1))-64000));
+ const rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:vb,audioBitsPerSecond:64000});
+ const parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};const stopped=new Promise(r=>{rec.onstop=r});
+ await seekTo(v,0);g.drawImage(v,0,0,w,h);
+ let alive=true;const draw=()=>{if(!alive)return;g.drawImage(v,0,0,w,h);onp(Math.min(99,Math.round(v.currentTime/Math.max(dur,.1)*100)));if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(draw);else requestAnimationFrame(draw)};
+ // a hidden tab stops drawing: pause both and carry on when the page is back
+ const vis=()=>{if(!alive)return;if(document.hidden){if(rec.state==='recording')rec.pause();v.pause()}else{if(rec.state==='paused')rec.resume();v.play().catch(()=>{})}};
+ document.addEventListener('visibilitychange',vis);
+ const ended=new Promise(r=>{v.onended=r});
+ rec.start(1000);
+ try{await v.play()}catch(e){v.muted=true;await v.play()}
+ draw();await ended;alive=false;document.removeEventListener('visibilitychange',vis);
+ await new Promise(r=>setTimeout(r,200));rec.stop();await stopped;
+ stream.getTracks().forEach(t=>t.stop());if(ac)ac.close().catch(()=>{});
+ return new Blob(parts,{type:mt.split(';')[0]});
+}
+async function makeVideo(j){
+ const f=j.f;if(f.size>1.5e9)throw new Error('big');
+ const v=await vidOpen(f);
+ try{
+  const dur=isFinite(v.duration)?v.duration:0;
+  await seekTo(v,Math.min(1,dur/3||0));const poster=vframe(v,720,.75),th=vframe(v,240,.7);
+  let blob=f,mime=f.type||'video/mp4';
+  if(!(f.size<=VID_RAW&&/^video\/(mp4|webm)$/.test(f.type))){
+   if(dur>VID_SEC+.5)throw new Error('long');
+   document.body.insertAdjacentHTML('beforeend','<div class="vjob" id="vjob" role="status"><span><b>Shrinking your video… <i id="vpct">0%</i></b>It plays through once. Keep this page open; you can keep using the app.</span></div>');
+   const box=$('#vjob');v.setAttribute('aria-hidden','true');box.prepend(v);
+   blob=await shrinkVideo(v,dur||VID_SEC,p=>{const el=$('#vpct');if(el)el.textContent=p+'%'});mime=blob.type;
+  }
+  if(blob.size>VID_BIG)throw new Error('big');
+  const id=uid(),u8=new Uint8Array(await blob.arrayBuffer()),n=Math.ceil(u8.length/VPART);
+  let failed=false;
+  for(let i=0;i<n;i++)rawSet('vparts/'+id+'-'+i,{v:id,i,d:toB64(u8.subarray(i*VPART,(i+1)*VPART))}).catch(()=>{if(!failed){failed=true;toast('Couldn’t sync the video. Check your connection.')}});
+  VURL.set(id,URL.createObjectURL(blob));
+  put('photos',id,{id,k:j.k,name:j.name,kind:'v',data:poster.data,th:th.data,w:poster.w,h:poster.h,dur:Math.round(dur),size:u8.length,mime,parts:n,upd:Date.now()});
+ }finally{try{v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(v.dataset.u)}catch(e){}}
+}
+function vidURL(p){if(VURL.has(p.id))return Promise.resolve(VURL.get(p.id));
+ if(!VLOAD.has(p.id))VLOAD.set(p.id,(async()=>{if(!db)throw new Error('no db');
+  const docs=await Promise.all(Array.from({length:p.parts||0},(_,i)=>db.doc('vparts/'+p.id+'-'+i).get()));
+  const arr=docs.map(d=>{const x=d.exists&&d.data();if(!x||!x.d)throw new Error('missing');return fromB64(x.d)});
+  const u=URL.createObjectURL(new Blob(arr,{type:p.mime||'video/mp4'}));VURL.set(p.id,u);return u})().catch(e=>{VLOAD.delete(p.id);throw e}));
+ return VLOAD.get(p.id)}
+function loadVids(){document.querySelectorAll('#lib video[data-vid]:not([src])').forEach(v=>{const p=S.photos[v.dataset.vid];if(!p)return;
+ vidURL(p).then(u=>{if(!v.isConnected)return;v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e101;const h=()=>{if(isFinite(v.duration)){v.removeEventListener('durationchange',h);v.currentTime=0}};v.addEventListener('durationchange',h)}},{once:true});v.preload='metadata';v.src=u})
+ .catch(()=>{const fg=v.closest('figure');if(fg&&!fg.querySelector('.verr'))fg.insertAdjacentHTML('beforeend','<p class="verr">This video couldn’t load. Check your connection and open it again.</p>')})})}
+async function delMedia(p){put('photos',p.id,null);if(isVid(p)){for(let i=0;i<(p.parts||0);i++)rawSet('vparts/'+p.id+'-'+i,null).catch(()=>{});const u=VURL.get(p.id);if(u){URL.revokeObjectURL(u);VURL.delete(p.id)}}}
 function ownBlock(c){
- if(!key(c.name))return '<p class="hint">Give the exercise a name first, then you can add photos.</p>';
- const l=ownPhotos(c.name);
- return `<div class="own" id="ownph"><b>${l.length?'Your photos':'Add your own photos'}</b>${l.length?`<div class="phgrid${l.length>1?' n2':''}">${l.map(p=>`<figure><img src="${phURL(p,'data')}" alt="Your photo of ${esc(c.name)}" width="${p.w||''}" height="${p.h||''}" style="height:auto"><button class="phx" data-act="phdel" data-id="${esc(p.id)}" aria-label="Remove this photo" title="Remove photo">✕</button></figure>`).join('')}</div>`:'<p class="hint" style="margin:4px 0 8px">Use a picture from your computer or phone, for example a screenshot from your trainer’s app. It shows here and on the exercise every time.</p>'}
-<div class="row">${l.length<PH_MAX?`<label class="btn" for="phfile">${l.length?'+ Add another photo':'+ Add a photo'}</label><input type="file" id="phfile" accept="image/*" multiple hidden>`:`<span class="hint">That’s the maximum of ${PH_MAX} photos.</span>`}</div>
-${l.length<PH_MAX?'<p class="hint" style="margin:6px 0 0">On a laptop you can also drag pictures onto this box, or paste a screenshot with Ctrl+V.</p>':''}</div>`;
+ if(!key(c.name))return '<p class="hint">Give the exercise a name first, then you can add photos and videos.</p>';
+ const k=key(c.name),all=ownPhotos(c.name),vids=all.filter(isVid),l=all.filter(p=>!isVid(p)),wait=VQ.filter(j=>j.k===k).length;
+ const canP=l.length<PH_MAX,canV=vids.length+wait<VID_MAX;
+ return `<div class="own" id="ownph"><b>${all.length?'Your photos and videos':'Add your own photos and videos'}</b>
+${vids.length?`<div class="vids">${vids.map(p=>`<figure><video controls playsinline preload="none" poster="${phURL(p,'data')}" data-vid="${esc(p.id)}" width="${p.w||''}" height="${p.h||''}" aria-label="Your video of ${esc(c.name)}"></video><button class="phx" data-act="phdel" data-id="${esc(p.id)}" aria-label="Remove this video" title="Remove video">✕</button></figure>`).join('')}</div>`:''}
+${wait?`<p class="vwait">${wait>1?wait+' videos are':'A video is'} being prepared. It appears here when it’s done.</p>`:''}
+${l.length?`<div class="phgrid${l.length>1?' n2':''}">${l.map(p=>`<figure><img src="${phURL(p,'data')}" alt="Your photo of ${esc(c.name)}" width="${p.w||''}" height="${p.h||''}" style="height:auto"><button class="phx" data-act="phdel" data-id="${esc(p.id)}" aria-label="Remove this photo" title="Remove photo">✕</button></figure>`).join('')}</div>`:''}
+${all.length||wait?'':'<p class="hint" style="margin:4px 0 8px">Use pictures or short videos from your computer or phone, for example a screenshot from your trainer’s app or a clip of you doing the exercise. They show here every time.</p>'}
+<div class="row">${canP||canV?`<label class="btn" for="phfile">+ Add ${canP&&canV?'photo or video':canP?'a photo':'a video'}</label><input type="file" id="phfile" accept="${[canP?'image/*':'',canV?'video/*':''].filter(Boolean).join(',')}" multiple hidden>`:''}</div>
+${canP||canV?`<p class="hint" style="margin:6px 0 0">Videos up to ${VID_SEC} seconds; longer clips need trimming first. On a laptop you can also drag files onto this box, or paste a screenshot with Ctrl+V.</p>`:`<p class="hint">That’s the maximum: ${PH_MAX} photos and ${VID_MAX} videos.</p>`}</div>`;
 }
 const vidKey=(name,libId)=>key(name)||(libId?'lib:'+libId:'');
 function vidFor(name,libId){const m=vidMap();return (key(name)&&m.get(key(name)))||(libId&&m.get('lib:'+libId))||null}
@@ -589,7 +695,7 @@ function vidBlock(c,x){
  if(y&&!U.vEdit)return `<div class="vid${y.tall?' tall':''}"><iframe src="https://www.youtube-nocookie.com/embed/${y.id}?rel=0&playsinline=1&modestbranding=1${y.t?'&start='+y.t:''}" title="${esc(label)} video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="row" style="margin-bottom:14px"><a class="btn" href="${ytWatch(y)}" target="_blank" rel="noopener">Open in YouTube</a><button class="btn" data-act="videdit">Change video</button><button class="btn danger" data-act="viddel">Remove video</button></div>`;
  if(!k)return '<p class="hint">Give the exercise a name first, then you can add a video.</p>';
- return `<div class="vidadd"><b>${cur?'Change your video':'Add your own video'}</b><p class="hint" style="margin:4px 0 8px">Find the video you like on YouTube, tap <b>Share</b>, then <b>Copy link</b>, and paste it here. It will play here every time you open this exercise.</p>
+ return `<div class="vidadd"><b>${cur?'Change your YouTube video':'Add a YouTube video'}</b><p class="hint" style="margin:4px 0 8px">Find the video you like on YouTube, tap <b>Share</b>, then <b>Copy link</b>, and paste it here. It will play here every time you open this exercise.</p>
 <div class="row"><input id="vurl" type="url" inputmode="url" value="${esc(cur?cur.url:'')}" placeholder="Paste a YouTube link" aria-label="YouTube link" autocomplete="off"><button class="btn pri" data-act="vidsave">Save</button>${U.vEdit?'<button class="btn" data-act="vidcancel">Cancel</button>':''}</div>
 <p id="verr" class="istatus" role="status"></p><a href="${yt(label)}" target="_blank" rel="noopener">Search YouTube for “${esc(label)}”</a></div>`;
 }
@@ -642,7 +748,7 @@ ${c.name?`<p class="hint">Pick the library exercise that matches “${esc(c.name
 <input id="lpq" type="search" value="${esc(U.lpq)}" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off" style="margin-bottom:10px"><div id="lpres">${lpRows(r)}</div></div></div></div>`;
 }
 const lpRows=r=>!LIB.list?'<p class="empty">Loading the exercise library…</p>':r.length?r.map(x=>`<button class="prow" data-act="libchoose" data-id="${esc(x.id)}">${x.m?`<img data-m="${x.m}" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(muscLine(x))} · ${esc(EQN[x.eq]||capW(x.eq))}</small></span></button>`).join(''):'<p class="empty">No matches. Try another word.</p>';
-function renderLib(){const el=$('#lib');if(!U.lview){el.innerHTML='';return}const x=(U.lid&&LIB.byId.get(U.lid))||null;el.innerHTML=U.lview==='pick'?libPicker():libDetail(x);if(U.lview==='pick'){const q=$('#lpq');if(q)q.focus()}}
+function renderLib(){const el=$('#lib');if(!U.lview){el.innerHTML='';return}setTimeout(loadVids,0);const x=(U.lid&&LIB.byId.get(U.lid))||null;el.innerHTML=U.lview==='pick'?libPicker():libDetail(x);if(U.lview==='pick'){const q=$('#lpq');if(q)q.focus()}}
 function refreshHow(){const c=U.lctx||{};if(c.where==='log'&&S.active&&S.active.ex[c.i])relog(c.i);else if(c.where==='edit'&&U.draft){const ex=U.draft.ex[c.i],b=document.querySelectorAll('#sheet .exb')[c.i],h=b&&b.querySelector('[data-act=howto]');if(ex&&h)h.outerHTML=howBtn('edit',c.i,ex)}}
 function openHowto(where,i){
  const src=where==='edit'?U.draft&&U.draft.ex[i]:S.active&&S.active.ex[i];if(!src)return;
@@ -857,7 +963,7 @@ function openEditor(wid,o){
 async function delWorkout(wid){const w=S.workouts[wid];if(!w)return;const r=await ask('Delete “'+w.name+'”?','<p>It will also come off your schedule. Workouts you already logged stay in History.</p>',[['cancel','Cancel'],['ok','Delete','danger pri']]);if(r.k!=='ok')return;put('workouts',wid,null);dropFromPlan(new Set([wid]));render();toast('Deleted “'+w.name+'”')}
 function removeExamples(){const ids=new Set(Object.values(S.workouts).filter(w=>w.example).map(w=>w.id));ids.forEach(id=>put('workouts',id,null));dropFromPlan(ids);render();toast('Examples removed')}
 function howBtn(where,i,e){
- const m=LIB.list?libFor(e):null,v=vidFor(e.name,m&&m.x.id),own=ownPhotos(e.name)[0];
+ const m=LIB.list?libFor(e):null,ol=ownPhotos(e.name),own=ol[0],v=vidFor(e.name,m&&m.x.id)||ol.some(isVid);
  if(own)return `<button class="thumb${v?' hasvid':''}" data-act="howto" data-w="${where}" data-i="${i}" aria-label="How to do ${esc(e.name)}${v?', with your video':''}" title="How to"><img src="${phURL(own,'th')}" alt=""></button>`;
  return m&&m.x.m?`<button class="thumb${v?' hasvid':''}" data-act="howto" data-w="${where}" data-i="${i}" aria-label="How to do ${esc(e.name||m.x.n)}${v?', with your video':''}" title="How to"><img data-m="${m.x.m}" alt=""></button>`:`<button class="btn howto" data-act="howto" data-w="${where}" data-i="${i}">${v?'▶ How-to':'How-to'}</button>`;
 }
@@ -1138,7 +1244,7 @@ const ACT={
  libchoose:d=>{const x=LIB.byId.get(d.id);if(!x)return;const c=U.lctx||{};if(c.where==='lib'||!c.where){U.lview='detail';U.lid=x.id;renderLib()}else linkLib(x)},
  libuse:()=>{const x=LIB.byId.get(U.lid);if(x)linkLib(x)},
  libnone:unlinkLib,
- phdel:async d=>{const p=S.photos[d.id];if(!p)return;const r=await ask('Remove this photo?',`<img src="${phURL(p,'th')}" alt="" style="display:block;max-width:160px;border-radius:8px;margin-bottom:8px"><p>It’s removed from “${esc(p.name)}” everywhere. The library photos and your video stay.</p>`,[['cancel','Cancel'],['ok','Remove','danger pri']]);if(r.k!=='ok')return;put('photos',p.id,null);renderLib();refreshHow();toast('Photo removed')},
+ phdel:async d=>{const p=S.photos[d.id];if(!p)return;const vd=isVid(p);const r=await ask(vd?'Remove this video?':'Remove this photo?',`<img src="${phURL(p,'th')}" alt="" style="display:block;max-width:160px;border-radius:8px;margin-bottom:8px"><p>It’s removed from “${esc(p.name)}” everywhere. The library photos${vd?', your other videos':''} and your YouTube video stay.</p>`,[['cancel','Cancel'],['ok','Remove','danger pri']]);if(r.k!=='ok')return;delMedia(p);renderLib();refreshHow();toast(vd?'Video removed':'Photo removed')},
  libadd:async()=>{const x=LIB.byId.get(U.lid);if(!x)return;if(!Object.keys(S.workouts).length){toast('Create a workout first');return}const r=await ask('Add “'+x.n+'” to…',pickList(),[['cancel','Cancel']]);if(!r.k.startsWith('w:'))return;const w=S.workouts[r.k.slice(2)];if(!w)return;const n=clone(w);n.ex=(n.ex||[]).concat([exFromLib(x)]);n.ex.forEach((e,i)=>{if(i===n.ex.length-1)e.ss=false});n.updated=Date.now();put('workouts',n.id,n);toast('Added to “'+w.name+'”')},
  libclose:()=>{U.lview=null;U.lctx=null;U.vEdit=false;renderLib()},
  vidsave:()=>{const c=U.lctx||{},x=(U.lid&&LIB.byId.get(U.lid))||null,inp=$('#vurl'),y=ytParse(inp&&inp.value),er=$('#verr');
@@ -1173,19 +1279,19 @@ $('#sheet').addEventListener('change',e=>{const t=e.target;if(U.sheet==='edit'&&
 $('#view').addEventListener('change',e=>{const t=e.target;if(t.dataset.gid){const id=t.dataset.gid,f=t.dataset.gf;saveGoals(gs=>{const g=gs.find(x=>x.id===id);if(!g)return;if(f==='cat')g.cat=t.value;else if(f==='n')g.n=Math.max(0,num(t.value));else if(f==='name')g.name=t.value.trim();else if(f==='what'){if(t.value==='d:'){if(g.kind!=='d'){g.kind='d';g.name=''}delete g.wid}else{g.kind='w';g.name=t.value.slice(2);const w=Object.values(S.workouts).find(x=>key(x.name)===key(g.name));if(w)g.wid=w.id;else delete g.wid}}});return}if(t.id==='bkf'&&t.files&&t.files[0]){t.files[0].text().then(x=>{const b=$('#bk');if(b){b.value=x;restore()}});t.value='';return}if(t.id==='lmu'||t.id==='leq'){U[t.id]=t.value;U.lshow=60;$('#lres').innerHTML=libResults();return}if(!t.dataset.fid)return;const c=clone(C()),f=c.folders.find(x=>x.id===t.dataset.fid);if(!f)return;if(t.dataset.ff==='name'){const v=t.value.trim();if(!v){t.value=f.name;return}f.name=v.slice(0,40)}else f.color=t.value;put('cfg','main',c);render()});
 $('#view').addEventListener('input',e=>{if(e.target.id==='hx'){U.hx=e.target.value;$('#hxout').innerHTML=progHtml(U.hx)}if(e.target.id==='lq'){U.lq=e.target.value;U.lshow=60;$('#lres').innerHTML=libResults()}});
 $('#lib').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vurl'){e.preventDefault();ACT.vidsave()}});
-$('#lib').addEventListener('change',e=>{if(e.target.id==='phfile'){addPhotos(e.target.files);e.target.value=''}});
+$('#lib').addEventListener('change',e=>{if(e.target.id==='phfile'){addMedia(e.target.files);e.target.value=''}});
 const phOpen=()=>U.lview==='detail'&&U.lctx&&U.lctx.where!=='lib'&&key(U.lctx.name)&&$('#ownph');
 const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
 document.addEventListener('dragover',e=>{if(!hasFiles(e)||!phOpen())return;e.preventDefault();e.dataTransfer.dropEffect='copy';$('#ownph').classList.add('drop')});
 document.addEventListener('dragleave',e=>{const b=$('#ownph');if(b&&(!e.relatedTarget||!document.documentElement.contains(e.relatedTarget)))b.classList.remove('drop')});
-document.addEventListener('drop',e=>{if(!hasFiles(e)||!phOpen())return;e.preventDefault();$('#ownph').classList.remove('drop');addPhotos(e.dataTransfer.files)});
-document.addEventListener('paste',e=>{if(!phOpen())return;const f=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(x=>/^image\//.test(x.type));if(!f.length)return;e.preventDefault();addPhotos(f)});
+document.addEventListener('drop',e=>{if(!hasFiles(e)||!phOpen())return;e.preventDefault();$('#ownph').classList.remove('drop');addMedia(e.dataTransfer.files)});
+document.addEventListener('paste',e=>{if(!phOpen())return;const f=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(x=>/^(image|video)\//.test(x.type));if(!f.length)return;e.preventDefault();addMedia(f)});
 $('#lib').addEventListener('input',e=>{if(e.target.id==='lpq'){U.lpq=e.target.value;$('#lpres').innerHTML=lpRows(LIB.list?libFilter(U.lpq,'All','','').slice(0,40):[])}});
 $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matches('details.sess')){const id=t.id.slice(2);if(t.open)U.openSid=id;else if(U.openSid===id)U.openSid=null}},true);
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-24.2';
+const APPV='2026-12-24.3';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
@@ -1194,7 +1300,7 @@ function fbDb(fsx,uid){
   onSnapshot:(next,err)=>F.onSnapshot(F.query(F.collection(fsx,base+p),...cons),{includeMetadataChanges:true},x=>next({docs:x.docs.map(wrap),metadata:x.metadata}),err)});
  return {doc:p=>{const r=F.doc(fsx,base+p);return {get:async()=>wrap(await F.getDoc(r)),set:d=>F.setDoc(r,d),delete:()=>F.deleteDoc(r),onSnapshot:(next,err)=>F.onSnapshot(r,{includeMetadataChanges:true},x=>next(wrap(x)),err)}},collection:p=>mkq(p,[])};
 }
-const backupText=()=>JSON.stringify({app:'training-planner',v:1,cfg:C(),videos:S.videos||{list:[]},workouts:S.workouts,plan:S.plan,sessions:S.sessions,photos:S.photos});
+const backupText=()=>JSON.stringify({app:'training-planner',v:1,cfg:C(),videos:S.videos||{list:[]},workouts:S.workouts,plan:S.plan,sessions:S.sessions,photos:Object.fromEntries(Object.entries(S.photos).filter(([,p])=>!isVid(p)))});
 function signInView(){return `<section class="signin"><h2>Sign in to your training</h2><p class="hint">Your workouts sync between your phone and your laptop. Use the same sign-in on every device.</p>
 <button class="btn pri wide" data-act="gsign">Continue with Google</button>
 <details${U.emailOpen?' open':''}><summary>Use email and password instead</summary>
