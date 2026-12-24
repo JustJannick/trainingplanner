@@ -505,7 +505,7 @@ function matchName(n){
  if(ut.length)for(const x of LIB.list){if(ut.every(t=>x.ts.has(t))){const extra=x.tk.filter(t=>!us.has(t));const s=extra.length+extra.filter(t=>VARI.has(t)).length*2+x.n.length/1000;if(s<bs){bs=s;best=x}}}
  LIB.cache.set(k,best);return best;
 }
-function libFor(e){if(!LIB.list||!e)return null;if(e.lib&&LIB.byId.has(e.lib))return {x:LIB.byId.get(e.lib),auto:false};const x=matchName(e.name);return x?{x,auto:true}:null}
+function libFor(e){if(!LIB.list||!e||e.lib==='-')return null;if(e.lib&&LIB.byId.has(e.lib))return {x:LIB.byId.get(e.lib),auto:false};const x=matchName(e.name);return x?{x,auto:true}:null}
 const CH=5,chunkP=new Map();
 function loadChunk(n){if(!chunkP.has(n))chunkP.set(n,fetch('lib/c/'+n+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(()=>{chunkP.delete(n);return {}}));return chunkP.get(n)}
 async function fillImg(img){const m=img.dataset.m;if(!m||img.getAttribute('src'))return;const c=await loadChunk(Math.floor(parseInt(m,10)/CH));if(c[m]&&img.isConnected&&!img.getAttribute('src'))img.src='data:image/webp;base64,'+c[m]}
@@ -575,11 +575,12 @@ function vExercises(){
 function libDetail(x){
  const c=U.lctx||{where:'lib'},title=(c.where!=='lib'&&c.name)||(x&&x.n)||'How-to';
  const act=!x?'':c.where==='edit'?(c.auto||!c.linked?'<button class="btn" data-act="libuse">Use these photos for this exercise</button>':''):c.where==='log'?(c.auto?'<button class="btn" data-act="libuse">This is the right one</button>':''):'<button class="btn" data-act="libadd">Add to a workout</button>';
- const lib=x?`${c.auto?`<div class="note"><span>Photos: closest match in the library is “${esc(x.n)}”.</span><button class="btn sm" data-act="libpick">Choose another</button></div>`:''}
+ const lib=x?`${c.auto?`<div class="note"><span>Photos: closest match in the library is “${esc(x.n)}”.</span><button class="btn sm" data-act="libpick">Choose another</button>${c.where!=='lib'?'<button class="btn sm danger" data-act="libnone">Remove photos</button>':''}</div>`:''}
 ${x.m?`<div class="anim"><img data-m="${x.m}" alt="${esc(x.n)}, start and end position" width="420" height="280"></div>`:''}
-${act||(c.where!=='lib'&&!c.auto)?`<div class="row">${act}${c.where!=='lib'&&!c.auto?'<button class="btn" data-act="libpick">Change photos</button>':''}</div>`:''}
+${act||(c.where!=='lib'&&!c.auto)?`<div class="row">${act}${c.where!=='lib'&&!c.auto?'<button class="btn" data-act="libpick">Change photos</button><button class="btn danger" data-act="libnone">Remove photos</button>':''}</div>`:''}
 <dl class="facts"><div><dt>Type</dt><dd>${esc(x.c)}</dd></div><div><dt>Level</dt><dd>${esc(capW(x.lv)||'–')}</dd></div><div><dt>Equipment</dt><dd>${esc(EQN[x.eq]||capW(x.eq))}</dd></div><div><dt>Main muscles</dt><dd>${esc(capW(x.pm.join(', '))||'–')}</dd></div>${x.sm.length?`<div><dt>Also works</dt><dd>${esc(capW(x.sm.join(', ')))}</dd></div>`:''}</dl>
 <h3>How to do it</h3><ol class="steps">${x.in.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="src">Photos and instructions from Free Exercise DB (public domain).</p>`
+ :c.none?`<p class="hint">Photos are turned off for this exercise.</p>${LIB.list?'<button class="btn" data-act="libpick">Choose photos from the library</button>':''}`
  :`<p class="hint">This exercise isn’t in the photo library.</p>${LIB.list?'<button class="btn" data-act="libpick">Find similar photos in the library</button>':''}`;
  return `<div class="ov" data-act="libbg"><div class="sheet lib" role="dialog" aria-modal="true" aria-labelledby="lbh"><div class="sh"><h2 id="lbh">${esc(title)}</h2><button class="btn" data-act="libclose">Close</button></div><div class="sb">
 ${vidBlock(c,x)}${lib}</div></div></div>`;
@@ -595,7 +596,7 @@ function renderLib(){const el=$('#lib');if(!U.lview){el.innerHTML='';return}cons
 function refreshHow(){const c=U.lctx||{};if(c.where==='log'&&S.active&&S.active.ex[c.i])relog(c.i);else if(c.where==='edit'&&U.draft){const ex=U.draft.ex[c.i],b=document.querySelectorAll('#sheet .exb')[c.i],h=b&&b.querySelector('[data-act=howto]');if(ex&&h)h.outerHTML=howBtn('edit',c.i,ex)}}
 function openHowto(where,i){
  const src=where==='edit'?U.draft&&U.draft.ex[i]:S.active&&S.active.ex[i];if(!src)return;
- const m=libFor(src);U.lctx={where,i,name:src.name,auto:m?m.auto:false,linked:!!src.lib};
+ const m=libFor(src);U.lctx={where,i,name:src.name,auto:m?m.auto:false,linked:!!src.lib&&src.lib!=='-',none:src.lib==='-'};
  U.vEdit=false;U.lview='detail';U.lid=m?m.x.id:null;U.lpq=src.name||'';
  renderLib();
 }
@@ -610,7 +611,15 @@ function linkLib(x){
  if(c.where==='edit'&&U.draft&&U.draft.ex[c.i]){const e=U.draft.ex[c.i];e.lib=x.id;if(!String(e.name).trim())e.name=x.n;U.dirty=true;renderSheet()}
  else if(c.where==='log'&&S.active&&S.active.ex[c.i]){const e=S.active.ex[c.i];e.lib=x.id;setActive(S.active);relog(c.i);
   const tpl=S.active.wid&&S.workouts[S.active.wid];if(tpl){const n=clone(tpl);let ch=false;(n.ex||[]).forEach(t=>{if(key(t.name)===key(e.name)&&t.lib!==x.id){t.lib=x.id;ch=true}});if(ch){n.updated=Date.now();put('workouts',n.id,n)}}}
- U.lctx=Object.assign({},c,{auto:false,linked:true});U.lview='detail';U.lid=x.id;renderLib();toast('Linked to '+x.n);
+ U.lctx=Object.assign({},c,{auto:false,linked:true,none:false});U.lview='detail';U.lid=x.id;renderLib();toast('Linked to '+x.n);
+}
+function unlinkLib(){
+ const c=U.lctx||{};
+ if(c.where==='edit'&&U.draft&&U.draft.ex[c.i]){U.draft.ex[c.i].lib='-';U.dirty=true;renderSheet()}
+ else if(c.where==='log'&&S.active&&S.active.ex[c.i]){const e=S.active.ex[c.i];e.lib='-';setActive(S.active);relog(c.i);
+  const tpl=S.active.wid&&S.workouts[S.active.wid];if(tpl){const n=clone(tpl);let ch=false;(n.ex||[]).forEach(t=>{if(key(t.name)===key(e.name)&&t.lib!=='-'){t.lib='-';ch=true}});if(ch){n.updated=Date.now();put('workouts',n.id,n)}}}
+ else return;
+ U.lctx=Object.assign({},c,{auto:false,linked:false,none:true});U.lview='detail';U.lid=null;renderLib();toast('Photos removed');
 }
 
 /* ---------- saving ---------- */
@@ -1075,6 +1084,7 @@ const ACT={
  libpick:()=>{U.lview='pick';U.lpq=(U.lctx&&U.lctx.name)||'';renderLib()},
  libchoose:d=>{const x=LIB.byId.get(d.id);if(!x)return;const c=U.lctx||{};if(c.where==='lib'||!c.where){U.lview='detail';U.lid=x.id;renderLib()}else linkLib(x)},
  libuse:()=>{const x=LIB.byId.get(U.lid);if(x)linkLib(x)},
+ libnone:unlinkLib,
  libadd:async()=>{const x=LIB.byId.get(U.lid);if(!x)return;if(!Object.keys(S.workouts).length){toast('Create a workout first');return}const r=await ask('Add “'+x.n+'” to…',pickList(),[['cancel','Cancel']]);if(!r.k.startsWith('w:'))return;const w=S.workouts[r.k.slice(2)];if(!w)return;const n=clone(w);n.ex=(n.ex||[]).concat([exFromLib(x)]);n.ex.forEach((e,i)=>{if(i===n.ex.length-1)e.ss=false});n.updated=Date.now();put('workouts',n.id,n);toast('Added to “'+w.name+'”')},
  libclose:()=>{U.lview=null;U.lctx=null;U.vEdit=false;renderLib()},
  vidsave:()=>{const c=U.lctx||{},x=(U.lid&&LIB.byId.get(U.lid))||null,inp=$('#vurl'),y=ytParse(inp&&inp.value),er=$('#verr');
@@ -1114,7 +1124,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-06.1';
+const APPV='2026-12-24.1';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
