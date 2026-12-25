@@ -1,11 +1,11 @@
 // justTrain service worker: makes the app installable and usable offline.
 // Bump VERSION on every release so installed apps notice the update and show "Update now".
-const VERSION = '2026-12-25.1';
+const VERSION = '2026-12-25.2';
 const SHELL = 'tp-shell-' + VERSION;
 const MEDIA = 'tp-media-1';
 const FONTS = 'tp-fonts-1';
 const FILES = ['./', 'index.html', 'fb.js', 'access.js', 'config.js', 'manifest.webmanifest', 'lib/ex.json',
-  'img/bg.webp', 'icons/jt2-192.png', 'icons/jt2-512.png', 'icons/jt2-apple-180.png'];
+  'img/bg.webp', 'icons/jt2-192.png', 'icons/jt2-512.png', 'icons/jt2-apple-180.png', 'icons/badge-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))));
@@ -40,4 +40,39 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.open(SHELL).then(c => c.match(req, { ignoreSearch: true })).then(hit => hit || fetch(req)));
+});
+
+// Reminders: the helper in .github/workflows/reminders.yml sends a push with {title, body, wid, tag, at}.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  const wid = d.wid || '';
+  e.waitUntil(self.registration.showNotification(d.title || 'Time to train', {
+    body: d.body || 'Tap to open justTrain',
+    icon: 'icons/jt2-192.png',
+    badge: 'icons/badge-96.png',
+    tag: d.tag || 'jt-reminder',
+    renotify: true,
+    timestamp: d.at || Date.now(),
+    data: { wid },
+    actions: [{ action: 'start', title: wid ? 'Start workout' : 'Open justTrain' }]
+  }));
+});
+
+// Tapping the notification (or its button) opens justTrain and starts that workout.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const wid = (e.notification.data && e.notification.data.wid) || '';
+  const scope = self.registration.scope;
+  const url = new URL('./?start=' + encodeURIComponent(wid), scope).href;
+  e.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const win = list.find(c => c.url.startsWith(scope));
+    if (win) {
+      try { await win.focus(); } catch (x) {}
+      win.postMessage({ t: 'start', wid });
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
 });

@@ -1,0 +1,12 @@
+{
+  "name": "justtrain-reminders",
+  "private": true,
+  "type": "module",
+  "description": "Sends justTrain workout reminders as web push notifications. Run by .github/workflows/reminders.yml.",
+  "engines": { "node": ">=20" },
+  "scripts": { "send": "node send.mjs", "test": "node test.mjs" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "web-push": "^3.6.7"
+  }
+}

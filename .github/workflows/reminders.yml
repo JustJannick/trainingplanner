@@ -1,0 +1,59 @@
+# Sends justTrain workout reminders as phone/computer notifications.
+# Runs every 5 minutes (off the busy :00 minute). Needs the FIREBASE_SA secret; see "Reminders" in README.md.
+# Until that secret exists, each run stops after the first step.
+name: Reminders
+
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+    - cron: '41 9 1 * *'   # monthly: keep GitHub from pausing the schedule after 60 quiet days
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    if: github.event.schedule == '41 9 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/reminders.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  send:
+    if: github.event.schedule != '41 9 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check setup
+        id: chk
+        run: echo "ready=${{ secrets.FIREBASE_SA != '' }}" >> "$GITHUB_OUTPUT"
+      - name: Not set up yet
+        if: steps.chk.outputs.ready != 'true'
+        run: echo "Add the FIREBASE_SA secret to start sending reminders. See Reminders in README.md."
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.ready == 'true'
+        with:
+          sparse-checkout: reminders
+      - uses: actions/setup-node@v4
+        if: steps.chk.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: reminders/package-lock.json
+      - name: Install
+        if: steps.chk.outputs.ready == 'true'
+        working-directory: reminders
+        run: npm ci --no-audit --no-fund
+      - name: Send due reminders
+        if: steps.chk.outputs.ready == 'true'
+        working-directory: reminders
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: node send.mjs

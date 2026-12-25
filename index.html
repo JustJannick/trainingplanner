@@ -165,6 +165,26 @@ textarea.ag.tall{overflow-y:auto}
 .pr{font-size:13px;font-weight:700;color:#fff;background:var(--red);padding:1px 6px;border-radius:99px}
 .setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
 .panel{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.rlist{display:grid;gap:8px;margin:4px 0 12px}
+.rrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px;background:var(--bg)}
+.rrow.off .rtxt{opacity:.55}
+.rtxt{flex:1;min-width:0;display:grid;gap:1px;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:4px 0;cursor:pointer}
+.rtxt b{font:700 20px/1.1 var(--disp)}.rtxt span{font-weight:600}.rtxt small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgl{position:relative;flex:none;width:52px;height:30px}
+.tgl input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;min-height:0}
+.tgl span{position:absolute;inset:0;border-radius:15px;background:var(--line);transition:background .15s;pointer-events:none}
+.tgl span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.tgl input:checked+span{background:var(--pri)}.tgl input:checked+span::after{transform:translateX(22px)}
+.tgl input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.dows{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0 0 12px}
+.dows legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+.dow{position:relative}
+.dow input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.dow span{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:44px;padding:0 4px;border:1px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer;background:var(--bg)}
+.dow input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff}
+.dow input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.devbox{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.devbox .ok{color:var(--ok,#16794c);font-weight:700}
 .panel h3{font:800 24px/1.1 var(--disp);margin-bottom:4px}
 .frow{display:grid;grid-template-columns:auto minmax(0,1fr) 7.5em auto;gap:8px;align-items:center;margin-bottom:8px}
 .panel textarea{margin-top:10px}
@@ -421,7 +441,7 @@ const PLATES=[{k:'red',n:'Red',c:'#d32b21'},{k:'blue',n:'Blue',c:'#1747c9'},{k:'
 const TYPES={wr:'Weight × reps',r:'Reps only',t:'Timed (countdown)',d:'Distance + time'};
 const COMMON=['Barbell bench press','Dumbbell bench press','Incline dumbbell press','Push-up','Barbell back squat','Goblet squat','Leg press','Romanian deadlift','Deadlift','Hip thrust','Walking lunge','Bulgarian split squat','Leg extension','Seated leg curl','Calf raise','Lat pulldown','Pull-up','Seated cable row','Single-arm dumbbell row','Face pull','Overhead press','Dumbbell shoulder press','Lateral raise','Biceps curl','Hammer curl','Triceps rope pushdown','Skull crusher','Plank','Side plank','Dead bug','Cable crunch','Kettlebell swing','Farmer carry','Treadmill','Rowing machine','Assault bike','Elliptical','Stair climber'];
 const DEF={folders:[{id:'g1',name:'Gym 1',color:'red'},{id:'g2',name:'Gym 2',color:'blue'},{id:'mine',name:'My workouts',color:'yellow'}],unit:'lb'};
-const S={cfg:null,videos:null,workouts:{},plan:{},sessions:{},photos:{},active:null};
+const S={cfg:null,videos:null,workouts:{},plan:{},sessions:{},photos:{},reminders:{},push:{},pushKey:null,active:null};
 const U={lq:'',lc:'All',lmu:'',leq:'',lshow:60,lview:null,lid:null,lctx:null,lpq:'',view:'week',ws:monday(new Date()),sheet:null,draft:null,dirty:false,isNew:false,hx:'',openSid:null,itab:'text',uid:null,email:'',upd:null,emailOpen:false,ifolder:null,itext:'',ibusy:false,ictl:null,canShots:null,canSample:null,maxImg:5,rest:null,sync:'',ready:false,pending:false};
 let db=null,mode='loading',IDX=null;
 
@@ -811,11 +831,14 @@ const cap=name=>window.claude&&window.claude.use?Promise.resolve(window.claude.u
 function subscribe(){
  const st={cfg:0,workouts:0,plan:0,sessions:0};
  const timer=setTimeout(()=>{if(Object.values(st).some(v=>v<2)){setSync('slow');U.ready=true;render()}},10000);
- const got=(k,snap)=>{st[k]=Math.max(st[k],snap.metadata&&snap.metadata.fromCache?1:2);if(st.cfg&&st.workouts&&st.plan)U.ready=true;if(Object.values(st).every(v=>v===2)){clearTimeout(timer);if(U.sync==='slow'||!U.sync)setSync('saved')}render()};
+ const got=(k,snap)=>{st[k]=Math.max(st[k],snap.metadata&&snap.metadata.fromCache?1:2);if(st.cfg&&st.workouts&&st.plan)U.ready=true;if(U.ready&&st.workouts&&U.startWid!=null){const w=U.startWid;U.startWid=null;setTimeout(()=>startFromLink(w),400)}if(Object.values(st).every(v=>v===2)){clearTimeout(timer);if(U.sync==='slow'||!U.sync)setSync('saved')}render()};
  const err=k=>()=>{st[k]=2;U.ready=true;setSync('slow');render()};
  unsubs.push(db.doc('cfg/main').onSnapshot(s=>{S.cfg=s.exists?s.data():null;got('cfg',s)},err('cfg')));
  unsubs.push(db.collection('photos').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});
   const c=U.lctx,sig=()=>c&&U.lview==='detail'?ownPhotos(c.name).map(p=>p.id+p.upd).join():'',b4=sig();S.photos=o;PHX=null;if(c&&sig()!==b4){renderLib();refreshHow()}},()=>{}));
+ unsubs.push(db.collection('reminders').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.reminders=o;if(U.ready&&U.view==='setup')render()},()=>{}));
+ unsubs.push(db.collection('push').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.push=o;checkDevice()},()=>{}));
+ unsubs.push(db.doc('cfg/push').onSnapshot(s=>{const k=s.exists&&s.data().vapid||null;if(k!==S.pushKey){S.pushKey=k;checkDevice()}},()=>{}));
  unsubs.push(db.doc('cfg/videos').onSnapshot(s=>{S.videos=s.exists?s.data():null;VIDX=null;if(U.ready)render()},()=>{}));
  unsubs.push(db.collection('workouts').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.workouts=o;got('workouts',s);warmMedia()},err('workouts')));
  unsubs.push(db.collection('plan').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});S.plan=o;got('plan',s)},err('plan')));
@@ -885,11 +908,106 @@ function vHistory(){
 <div class="hist"><section class="logs"><h3>Logged workouts</h3>${ss.length?list:'<p class="empty">Nothing logged yet. Start a workout from the Week or Workouts tab and every set you tick will be saved here.</p>'}</section>
 <div class="hcol">${mixBox()}<section class="prog"><h3>Exercise progress</h3><label class="fl" for="hx">Exercise<input id="hx" list="exnames" value="${esc(U.hx)}" placeholder="Start typing, e.g. bench press" autocomplete="off"></label><div id="hxout">${progHtml(U.hx)}</div></section></div></div>`;
 }
+/* ---------- reminders ---------- */
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DOW_ORDER=[1,2,3,4,5,6,0];
+const myTZ=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext;
+const remDays=d=>{const x=[...(d||[])].sort((a,b)=>DOW_ORDER.indexOf(a)-DOW_ORDER.indexOf(b));const k=x.join();
+ return x.length===7?'Every day':k==='1,2,3,4,5'?'Weekdays':k==='6,0'?'Weekends':x.length?x.map(i=>DOW[i]).join(', '):'No days picked'};
+const remTime=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);const d=new Date(2000,0,1,h||0,m||0);return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const remWhat=r=>r.wid?(S.workouts[r.wid]?S.workouts[r.wid].name:'Deleted workout'):'Today’s planned workout';
+const devKind=()=>/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'phone':'computer';
+const devName=()=>{const u=navigator.userAgent;return (/Android/.test(u)?'Android phone':/iPhone|iPad/.test(u)?'iPhone':/Windows/.test(u)?'Windows computer':/Mac OS/.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':/Linux/.test(u)?'Linux computer':'Device')};
+const b64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function subId(ep){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ep));return [...new Uint8Array(h)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')}
+const sameKey=sub=>{try{const a=new Uint8Array(sub.options.applicationServerKey),b=b64u(S.pushKey);return a.length===b.length&&a.every((x,i)=>x===b[i])}catch(e){return false}};
+async function swReg(){if(!pushOK())return null;return navigator.serviceWorker.getRegistration().catch(()=>null)}
+let devBusy=false;
+async function checkDevice(){
+ if(devBusy||!db)return;devBusy=true;
+ try{
+  let st={state:'unsupported'};
+  if(pushOK()){
+   if(Notification.permission==='denied')st={state:'blocked'};
+   else{const reg=await swReg(),sub=reg&&await reg.pushManager.getSubscription().catch(()=>null);
+    if(sub&&S.pushKey&&!sameKey(sub)){await sub.unsubscribe().catch(()=>{});st={state:'off'}}
+    else if(sub){const id=await subId(sub.endpoint);
+     if(!S.push[id]&&Notification.permission==='granted'&&S.pushKey){const j=sub.toJSON();put('push',id,{id,endpoint:j.endpoint,keys:j.keys,name:devName(),tz:myTZ(),vapid:S.pushKey,upd:Date.now()})}
+     st={state:'on',id}}
+    else st={state:'off'}}
+  }
+  const was=JSON.stringify(U.dev);U.dev=st;if(was!==JSON.stringify(st)&&U.ready&&U.view==='setup')render();
+ }finally{devBusy=false}
+}
+async function notifOn(){
+ if(!pushOK()){toast('This browser can’t show notifications from web apps');return}
+ if(!S.pushKey){toast('Finish the one-time reminder setup first');return}
+ const perm=await Notification.requestPermission();
+ if(perm!=='granted'){U.dev={state:perm==='denied'?'blocked':'off'};render();toast(perm==='denied'?'Notifications are blocked for this site. Allow them in the browser’s site settings.':'Notifications weren’t allowed');return}
+ try{
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(sub&&!sameKey(sub)){await sub.unsubscribe().catch(()=>{});sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(S.pushKey)});
+  const j=sub.toJSON(),id=await subId(j.endpoint);
+  put('push',id,{id,endpoint:j.endpoint,keys:j.keys,name:devName(),tz:myTZ(),vapid:S.pushKey,upd:Date.now()});
+  U.dev={state:'on',id};render();toast('Notifications are on for this '+devKind());
+ }catch(e){toast('Couldn’t turn on notifications here. Check your connection and try again.')}
+}
+async function notifOff(){
+ const reg=await swReg(),sub=reg&&await reg.pushManager.getSubscription().catch(()=>null);
+ if(sub){const id=await subId(sub.endpoint);put('push',id,null);await sub.unsubscribe().catch(()=>{})}
+ U.dev={state:'off'};render();toast('Notifications are off for this '+devKind());
+}
+async function testNotif(){
+ const reg=await swReg();if(!reg||Notification.permission!=='granted'){toast('Turn on notifications first');return}
+ const r=Object.values(S.reminders).find(x=>x.on&&x.wid&&S.workouts[x.wid]),w=r?S.workouts[r.wid]:Object.values(S.workouts)[0];
+ await reg.showNotification('Time to train',{body:(w?w.name:'Your workout')+' · tap to start',icon:'icons/jt2-192.png',badge:'icons/badge-96.png',tag:'jt-test',data:{wid:w?w.id:''},actions:[{action:'start',title:'Start workout'}]});
+ toast('Test sent. Tap it to see what happens.');
+}
+function remindersPanel(){
+ const rs=Object.values(S.reminders).sort((a,b)=>String(a.time).localeCompare(String(b.time))),d=U.dev||{state:pushOK()?'off':'unsupported'};
+ const nDev=Object.keys(S.push).length;
+ const rows=rs.map(r=>`<div class="rrow${r.on?'':' off'}"><button class="rtxt" data-act="remedit" data-id="${esc(r.id)}" aria-label="Edit reminder"><b>${esc(remTime(r.time))}</b><span>${esc(remDays(r.days))}</span><small>${esc(remWhat(r))}</small></button><label class="tgl" title="${r.on?'On':'Off'}"><input type="checkbox" data-act="remtoggle" data-id="${esc(r.id)}"${r.on?' checked':''} aria-label="Reminder at ${esc(remTime(r.time))} on"><span></span></label></div>`).join('');
+ let dev='';
+ if(!S.pushKey)dev=`<p class="hint"><b>One-time setup needed.</b> Reminders are sent by a small helper in your GitHub repository. Follow the steps in <a href="https://github.com/JustJannick/trainingplanner#reminders" target="_blank" rel="noopener">the setup guide</a>; it takes about 5 minutes. You can add reminders now; they start once the setup is done.</p>`;
+ else if(d.state==='unsupported')dev='<p class="hint">This browser can’t receive notifications from web apps. On Android, open justTrain in Chrome or install it to the home screen.</p>';
+ else if(d.state==='blocked')dev='<p class="hint">Notifications are blocked for justTrain on this device. Allow them in the browser’s site settings (or Android Settings → Apps → justTrain → Notifications), then come back.</p>';
+ else if(d.state==='on')dev=`<p><span class="ok">${CHECK} Notifications are on for this ${devKind()}.</span>${nDev>1?` Reminders go to ${nDev} devices.`:''}</p><div class="row"><button class="btn" data-act="notiftest">Show a test notification</button><button class="btn" data-act="notifoff">Turn off on this ${devKind()}</button></div>`;
+ else dev=`<p class="hint">${nDev?`Reminders go to ${nDev} other device${nDev>1?'s':''}. `:''}Turn on notifications to get reminders on this ${devKind()}.</p><button class="btn pri" data-act="notifon">Turn on notifications</button>`;
+ return `<section class="panel" id="remp"><h3>Reminders</h3><p class="hint">Get a notification on chosen days and times. Tap it and the workout starts. Days you’ve already done that workout are skipped.</p>
+${rows?`<div class="rlist">${rows}</div>`:''}<button class="btn" data-act="remadd">+ Add reminder</button><div class="devbox">${dev}</div></section>`;
+}
+async function editReminder(id){
+ const old=id&&S.reminders[id],r=old||{days:[1,3,5],time:'07:00',wid:'',on:true};
+ const fs=C().folders,ws=Object.values(S.workouts).sort((a,b)=>a.name.localeCompare(b.name));
+ const grp=fs.map(f=>[f,ws.filter(w=>w.folder===f.id)]).filter(x=>x[1].length),loose=ws.filter(w=>!fs.some(f=>f.id===w.folder));
+ const opt=w=>`<option value="${esc(w.id)}"${w.id===r.wid?' selected':''}>${esc(w.name)}</option>`;
+ const body=`<fieldset class="dows"><legend>Days</legend>${DOW_ORDER.map(i=>`<label class="dow"><input type="checkbox" id="rd${i}"${(r.days||[]).includes(i)?' checked':''}><span>${DOW[i]}</span></label>`).join('')}</fieldset>
+<label class="fl">Time<input type="time" id="rtime" value="${esc(r.time||'07:00')}"></label>
+<label class="fl">Workout<select id="rwid"><option value=""${r.wid?'':' selected'}>Today’s planned workout</option>${grp.map(([f,l])=>`<optgroup label="${esc(f.name)}">${l.map(opt).join('')}</optgroup>`).join('')}${loose.map(opt).join('')}${r.wid&&!S.workouts[r.wid]?`<option value="${esc(r.wid)}" selected>Deleted workout</option>`:''}</select></label>
+<p class="hint">With “Today’s planned workout”, days with nothing planned get no reminder.</p>`;
+ const res=await ask(old?'Edit reminder':'New reminder',body,old?[['del','Delete','danger'],['cancel','Cancel'],['ok','Save','pri']]:[['cancel','Cancel'],['ok','Save','pri']]);
+ if(res.k==='del'){put('reminders',id,null);render();toast('Reminder deleted');return}
+ if(res.k!=='ok')return;
+ const days=DOW_ORDER.filter(i=>res.v['rd'+i]),time=/^\d{2}:\d{2}$/.test(res.v.rtime||'')?res.v.rtime:'';
+ if(!days.length||!time){toast(!days.length?'Pick at least one day':'Pick a time');return editReminder(id)}
+ const nid=id||uid();
+ put('reminders',nid,{id:nid,days,time,tz:myTZ(),wid:res.v.rwid||'',on:old?old.on!==false:true,last:Date.now(),upd:Date.now()});
+ render();
+ toast((old?'Saved: ':'Reminder set: ')+remDays(days)+' at '+remTime(time)+(S.pushKey&&U.dev&&U.dev.state!=='on'&&!Object.keys(S.push).length?' · turn on notifications below':''));
+}
+/* opened from a reminder: start that workout */
+function startFromLink(wid){
+ if(!wid){const t=ds(new Date()),it=planItems(t).find(x=>S.workouts[x.wid]);if(!it){go('week');toast('Nothing planned today');return}wid=it.wid}
+ if(!S.workouts[wid]){go('week');toast('That workout was deleted');return}
+ if(S.active&&S.active.wid===wid&&!S.active.back){openLogger();return}
+ startWorkout(wid);
+}
 function vSetup(){
  const c=C();
  return `<div class="bar"><h2>Setup</h2></div><div class="setup">
 <section class="panel"><h3>Folders</h3><p class="hint">One folder per gym keeps each trainer’s programme together. Colours follow competition plates.</p>${c.folders.map(f=>{const n=Object.values(S.workouts).filter(w=>w.folder===f.id).length;return `<div class="frow"><i class="plate" style="--p:${plateC(f.color)}"></i><input data-fid="${esc(f.id)}" data-ff="name" value="${esc(f.name)}" aria-label="Folder name" maxlength="40"><select data-fid="${esc(f.id)}" data-ff="color" aria-label="Folder colour">${PLATES.map(p=>`<option value="${p.k}"${p.k===f.color?' selected':''}>${p.n}</option>`).join('')}</select><button class="btn sm danger" data-act="delfolder" data-fid="${esc(f.id)}"${n||c.folders.length<2?' disabled':''} title="${n?'Move or delete its workouts first':'Delete folder'}">Delete</button></div>`}).join('')}<button class="btn" data-act="addfolder">+ Add folder</button></section>
-${goalsPanel()}<section class="panel"><h3>Weight unit</h3><div class="seg" role="group" aria-label="Weight unit">${['lb','kg'].map(u=>`<button data-act="unit" data-u="${u}" aria-pressed="${c.unit===u}">${u}</button>`).join('')}</div><p class="hint">This changes the label only. Numbers you already entered stay as they are.</p></section>
+${goalsPanel()}${remindersPanel()}<section class="panel"><h3>Weight unit</h3><div class="seg" role="group" aria-label="Weight unit">${['lb','kg'].map(u=>`<button data-act="unit" data-u="${u}" aria-pressed="${c.unit===u}">${u}</button>`).join('')}</div><p class="hint">This changes the label only. Numbers you already entered stay as they are.</p></section>
 <section class="panel"><h3>Backup</h3><p class="hint">Your data is already stored in your account. A backup file is an extra copy you can keep anywhere, and it’s also how you bring data in from the Claude version.</p><div class="row"><button class="btn" data-act="savebk">Save backup file</button><label class="btn">Restore from file<input type="file" id="bkf" accept=".json,application/json" hidden></label><button class="btn" data-act="copybk">Copy as text</button><button class="btn" data-act="restore">Restore from the box</button></div><textarea id="bk" rows="4" placeholder="Paste a backup here to restore it" aria-label="Backup text"></textarea></section>
 <section class="panel"><h3>Account</h3><p class="hint">Signed in as <b>${esc(U.email||'you')}</b>. Everything syncs to each phone or computer where you sign in with this account, and works offline too.</p><button class="btn" data-act="signout">Sign out</button>${window.AccessGate&&AccessGate.isOwner()?`<button class="btn" data-act="access">Manage access${AccessGate.waiting()?` (${AccessGate.waiting()} waiting)`:''}</button>`:''}<p class="src">App version ${esc(APPV)}</p></section></div>`;
 }
@@ -1250,6 +1368,10 @@ const ACT={
  libchoose:d=>{const x=LIB.byId.get(d.id);if(!x)return;const c=U.lctx||{};if(c.where==='lib'||!c.where){U.lview='detail';U.lid=x.id;renderLib()}else linkLib(x)},
  libuse:()=>{const x=LIB.byId.get(U.lid);if(x)linkLib(x)},
  libnone:unlinkLib,
+ remadd:()=>editReminder(null),
+ remedit:d=>editReminder(d.id),
+ remtoggle:(d,t)=>{const r=S.reminders[d.id];if(!r)return;const on=!!t.checked;put('reminders',r.id,Object.assign({},r,{on,last:Date.now(),upd:Date.now()}));render();toast(on?'Reminder on':'Reminder off')},
+ notifon:notifOn,notifoff:notifOff,notiftest:testNotif,
  phdel:async d=>{const p=S.photos[d.id];if(!p)return;const vd=isVid(p);const r=await ask(vd?'Remove this video?':'Remove this photo?',`<img src="${phURL(p,'th')}" alt="" style="display:block;max-width:160px;border-radius:8px;margin-bottom:8px"><p>It’s removed from “${esc(p.name)}” everywhere. The library photos${vd?', your other videos':''} and your YouTube video stay.</p>`,[['cancel','Cancel'],['ok','Remove','danger pri']]);if(r.k!=='ok')return;delMedia(p);renderLib();refreshHow();toast(vd?'Video removed':'Photo removed')},
  libadd:async()=>{const x=LIB.byId.get(U.lid);if(!x)return;if(!Object.keys(S.workouts).length){toast('Create a workout first');return}const r=await ask('Add “'+x.n+'” to…',pickList(),[['cancel','Cancel']]);if(!r.k.startsWith('w:'))return;const w=S.workouts[r.k.slice(2)];if(!w)return;const n=clone(w);n.ex=(n.ex||[]).concat([exFromLib(x)]);n.ex.forEach((e,i)=>{if(i===n.ex.length-1)e.ss=false});n.updated=Date.now();put('workouts',n.id,n);toast('Added to “'+w.name+'”')},
  libclose:()=>{U.lview=null;U.lctx=null;U.vEdit=false;renderLib()},
@@ -1297,7 +1419,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-25.1';
+const APPV='2026-12-25.2';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
@@ -1349,6 +1471,8 @@ function regSW(){
 window.addEventListener('online',()=>setSync());
 window.addEventListener('offline',()=>setSync());
 function start(){
+ try{const q=new URLSearchParams(location.search);if(q.has('start')){U.startWid=q.get('start')||'';history.replaceState(null,'',location.pathname+(location.hash||'#week'))}}catch(e){}
+ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.t==='start'){if(U.ready&&mode==='cloud')startFromLink(d.wid||'');else U.startWid=d.wid||''}});
  readHash();render();loadLib();regSW();
  const cfg=window.FIREBASE_CONFIG;
  if(!window.FB||!cfg||!cfg.apiKey||/^YOUR_/.test(cfg.apiKey)){mode='nocfg';U.ready=true;render();return}
@@ -1362,7 +1486,7 @@ function start(){
   if(user){if(U.uid===user.uid)return;U.uid=user.uid;U.email=user.email||'';db=fbDb(fs,user.uid);mode='cloud';U.ready=false;render();
    const go=()=>{if(U.uid!==user.uid)return;subscribe();loadActive();render()};
    if(window.AccessGate)AccessGate.check(user).then(go);else go()}
-  else{if(window.AccessGate)AccessGate.reset();unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;U.uid=null;U.email='';mode='out';S.cfg=null;S.videos=null;VIDX=null;S.workouts={};S.plan={};S.sessions={};S.photos={};PHX=null;S.active=null;IDX=null;U.sheet=null;renderSheet();U.ready=true;render()}
+  else{if(window.AccessGate)AccessGate.reset();unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;U.uid=null;U.email='';mode='out';S.cfg=null;S.videos=null;VIDX=null;S.workouts={};S.plan={};S.sessions={};S.photos={};PHX=null;S.reminders={};S.push={};S.pushKey=null;U.dev=null;S.active=null;IDX=null;U.sheet=null;renderSheet();U.ready=true;render()}
  });
 }
 start();

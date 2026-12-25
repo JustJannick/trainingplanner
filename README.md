@@ -15,6 +15,7 @@ A personal gym training app: plan workouts per gym, schedule them on a week boar
 | `lib/ex.json` | Exercise library index: names, muscles, equipment, instructions |
 | `lib/c/<n>.json` | Exercise pictures: looping 2-frame WebP animations, base64, 5 exercises per file (exercise `NNNN` is in file `floor(NNNN/5)`) |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
+| `reminders/`, `.github/workflows/reminders.yml` | The reminder helper: a GitHub Action that sends workout reminders as notifications (see [Reminders](#reminders)) |
 
 Exercise data, photos and instructions come from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (public domain).
 
@@ -67,6 +68,32 @@ service cloud.firestore {
 - `workouts/{id}`: workout templates (`ex` = exercises, each with `sets`, `rest`, `ss` = superset with next, `lib` = linked library exercise id, `focus` = str/end/mob/sta override; empty means auto-detected from the name, type and library category, with stretches counted as mobility)
 - `plan/{YYYY-MM-DD}`: workouts scheduled on a day
 - `sessions/{id}`: logged workouts with the sets that were done. Workouts logged for an earlier day (Week → tap the workout → Log as done, or History → Log a past workout) get that date, a 12:00 start and an estimated duration
+- `reminders/{id}`: `{days: [0-6, 0 = Sunday], time: 'HH:MM', tz, wid ('' = today's planned workout), on, last}`
+- `push/{id}`: one per phone or computer with notifications on: `{endpoint, keys, name, tz, vapid}`
+- `cfg/push`: `{vapid}`, the public notification key, written by the reminder helper
+- Outside `users/`: `server/vapid` holds the notification key pair. Only the helper (with the service account) can read it; the Firestore rules give the app no access
+
+## Reminders
+
+Reminders arrive as normal notifications on your phone or computer, even when justTrain is closed. Tapping one opens the app and starts that workout. Set them in **Setup → Reminders**.
+
+Web apps can't schedule notifications on the device itself, so a small helper sends them: the **Reminders** GitHub Action in this repository. It runs every 5 minutes, reads your reminders from Firestore and sends a push to each device that has notifications on. It costs nothing (Actions are free for public repositories, and Firebase Cloud Messaging is free).
+
+### One-time setup (about 5 minutes)
+
+1. **Get a key for the helper.** In the [Firebase console](https://console.firebase.google.com/), open the `trainingplanner` project, click the gear ⚙ → **Project settings** → **Service accounts** → **Generate new private key** → **Generate key**. A `.json` file downloads. It's a password for your database, so don't share it or put it in a chat.
+2. **Give it to GitHub.** In this repository, go to **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Name: `FIREBASE_SA`. Secret: open the downloaded file in a text editor (Notepad is fine), select everything, copy and paste it. Click **Add secret**.
+3. **Run it once now.** Go to the **Actions** tab. If GitHub asks, click **I understand my workflows, go ahead and enable them**. Click **Reminders** → **Run workflow** → **Run workflow**. After about a minute it shows a green tick. This first run creates the notification keys and shares the public one with the app.
+4. **Turn on notifications** on each phone or computer: in justTrain, **Setup → Reminders → Turn on notifications**, then **Allow**. Use **Show a test notification** to check it.
+5. Delete the downloaded `.json` file. GitHub keeps the secret encrypted.
+
+### Good to know
+
+- **Timing.** The helper handles reminders due in the next 5 minutes and waits for their minute, so they're usually on time. GitHub sometimes starts runs late when it's busy, so a reminder can occasionally arrive a few minutes late. One more than 40 minutes late is skipped.
+- **Skipped days.** No reminder if that workout is already logged today. With *Today's planned workout*, the first workout on that day's Week board that isn't done yet is used, and days with nothing planned get no reminder.
+- **Logs are public** in a public repository, so the helper only logs counts, never names, workouts or devices.
+- **If reminders stop:** check **Actions → Reminders** for a red cross. GitHub pauses scheduled workflows after 60 days without activity in the repository; the helper re-enables itself monthly, but if it's shown as disabled, click **Enable workflow**.
+- **Testing the helper locally:** `cd reminders && npm install && npm test` runs the checks in `test.mjs` with a fake database.
 
 ## Releasing a change
 
