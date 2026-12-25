@@ -69,6 +69,9 @@ h2,h3,h4{margin:0}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 60%,transparent);outline-offset:2px}
 input,select,textarea{font:16px/1.3 Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
 textarea{resize:vertical}
+textarea.ag{overflow-y:hidden;max-height:60vh}
+textarea.ag.tall{overflow-y:auto}
+.cnote{flex:1 1 100%;line-height:1.4}
 .fl{display:flex;flex-direction:column;gap:5px;font:600 14px Barlow,sans-serif;color:var(--mute);margin-bottom:12px}
 .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--pri)}
@@ -148,7 +151,7 @@ textarea{resize:vertical}
 .sbody{padding:2px 0 14px 64px}
 .sx{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}
 .sx span{color:var(--mute)}
-.snote{font-style:italic;color:var(--mute)}
+.snote{font-style:italic;color:var(--mute);white-space:pre-line}
 .prog{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
 .pbest{margin:12px 0 6px}
 .pbest b{font:700 22px var(--disp)}
@@ -203,7 +206,7 @@ textarea{resize:vertical}
 .tick.pop{animation:pop .28s ease-out}
 @keyframes pop{40%{transform:scale(1.18)}}
 tr.done td{background:color-mix(in srgb,var(--pri) 9%,transparent)}
-.exnote{margin:6px 0 0;font-size:15px}
+.exnote{margin:6px 0 0;font-size:15px;line-height:1.45;white-space:pre-line}
 .lastline{margin:4px 0 0;color:var(--mute);font-size:14px}
 .restinfo{margin-left:auto;color:var(--mute);font-size:14px}
 .restbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--band);color:#fff}
@@ -972,13 +975,13 @@ function exEdit(e,i,lab,n){
  return `<div class="exb${e.ss&&i<n-1?' ss':''}"><div class="exh"><span class="exn">${lab}</span>${howBtn('edit',i,e)}<input data-i="${i}" data-f="name" list="exnames" value="${esc(e.name)}" placeholder="Exercise name" aria-label="Exercise name" autocomplete="off"></div>
 <div class="exo"><label>Type <select data-i="${i}" data-f="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===e.type?' selected':''}>${v}</option>`).join('')}</select></label><label>Rest <input data-i="${i}" data-f="rest" inputmode="numeric" value="${e.rest||''}" placeholder="90" aria-label="Rest seconds"> sec</label><label>Focus <select data-i="${i}" data-f="focus"><option value="">Auto (${CATN[autoCat(e)]})</option>${CAT4.map(([k,n])=>`<option value="${k}"${e.focus===k?' selected':''}>${n}</option>`).join('')}</select></label>${i<n-1?`<label class="chk"><input type="checkbox" data-i="${i}" data-f="ss"${e.ss?' checked':''}> Superset with next</label>`:''}<span class="exctl"><button class="btn icon" data-act="exmv" data-i="${i}" data-d="-1"${i?'':' disabled'} aria-label="Move up">↑</button><button class="btn icon" data-act="exmv" data-i="${i}" data-d="1"${i<n-1?'':' disabled'} aria-label="Move down">↓</button><button class="btn icon danger" data-act="exdel" data-i="${i}" aria-label="Remove exercise">✕</button></span></div>
 <table class="sets"><thead><tr><th>Set</th>${cols.map(c=>`<th>${c.l()}</th>`).join('')}<th><span class="vh">Remove</span></th></tr></thead><tbody>${e.sets.map((s,j)=>`<tr><td>${j+1}</td>${cols.map(c=>`<td><input data-i="${i}" data-s="${j}" data-f="${c.f}" inputmode="${c.f==='t'?'text':'decimal'}" value="${cellVal(s,c.f)}" placeholder="${c.ph}" aria-label="Set ${j+1} ${c.l()}"></td>`).join('')}<td><button class="btn icon" data-act="setdel" data-i="${i}" data-s="${j}" aria-label="Remove set ${j+1}"${e.sets.length>1?'':' disabled'}>✕</button></td></tr>`).join('')}</tbody></table>
-<div class="row"><button class="btn sm" data-act="setadd" data-i="${i}">+ Add set</button><input class="grow" data-i="${i}" data-f="note" value="${esc(e.note)}" placeholder="Coaching note (optional)" aria-label="Coaching note"></div></div>`;
+<div class="row"><button class="btn sm" data-act="setadd" data-i="${i}">+ Add set</button><textarea class="cnote ag" rows="2" data-i="${i}" data-f="note" placeholder="Coaching note (optional). Press Enter for a new line." aria-label="Coaching note">${esc(e.note)}</textarea></div></div>`;
 }
 function sheetEdit(){
  const D=U.draft,lab=labels(D.ex),fs=C().folders;
  return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eh"><div class="sh"><h2 id="eh">${U.isNew?'New workout':'Edit workout'}</h2><button class="btn" data-act="closeedit">Cancel</button><button class="btn pri" data-act="saveedit">Save</button></div>
 <div class="sb"><div class="frm"><label class="fl">Name<input id="e-name" value="${esc(D.name)}" placeholder="e.g. Upper body A" autocomplete="off"></label><label class="fl">Folder<select id="e-folder">${fs.map(f=>`<option value="${esc(f.id)}"${f.id===D.folder?' selected':''}>${esc(f.name)}</option>`).join('')}</select></label></div>
-<label class="fl">Notes<textarea id="e-note" rows="2" placeholder="Warm-up, tempo, anything your trainer said">${esc(D.note)}</textarea></label>
+<label class="fl">Notes<textarea id="e-note" class="ag" rows="2" placeholder="Warm-up, tempo, anything your trainer said">${esc(D.note)}</textarea></label>
 ${D.ex.map((e,i)=>exEdit(e,i,lab[i],D.ex.length)).join('')}<div class="row" style="margin:6px 0 16px"><button class="btn grow" data-act="addex">+ Add exercise</button>${LIB.list?'<button class="btn grow" data-act="addlib">+ From exercise library</button>':''}</div></div></div></div>`;
 }
 function setField(e,i,j,f,raw,undoneOnly){
@@ -1039,7 +1042,7 @@ const counts=A=>{let d=0,t=0;A.ex.forEach(e=>e.sets.forEach(s=>{t++;if(s.done)d+
 function sheetLog(){
  const A=S.active,[d,t]=counts(A),lab=labels(A.ex);
  return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lh"><div class="sh"><div class="lt"><h2 id="lh">${esc(A.name)}</h2><small>${A.back?`For ${esc(fmtD(pd(A.date),{weekday:'long',month:'short',day:'numeric'}))}`:`<span id="elapsed">${fmtDur(Date.now()-A.start)}</span>`} · <span id="lprog">${d} of ${t} sets</span></small></div><button class="btn" data-act="minimize">Hide</button><button class="btn pri" data-act="finish">Finish</button></div>
-<div class="sb">${A.ex.map((e,i)=>logCard(e,i,lab[i],A.ex.length)).join('')}<button class="btn wide" data-act="laddex">+ Add exercise</button><label class="fl">Notes<textarea id="l-note" rows="2" placeholder="How did it feel? Anything to change next time?">${esc(A.note)}</textarea></label><button class="btn danger" data-act="discard">Discard this workout</button></div>
+<div class="sb">${A.ex.map((e,i)=>logCard(e,i,lab[i],A.ex.length)).join('')}<button class="btn wide" data-act="laddex">+ Add exercise</button><label class="fl">Notes<textarea id="l-note" class="ag" rows="2" placeholder="How did it feel? Anything to change next time?">${esc(A.note)}</textarea></label><button class="btn danger" data-act="discard">Discard this workout</button></div>
 <div class="restbar cdbar" id="cdbar" hidden><span id="cdl">Set</span><b id="cdt">0:00</b><button class="btn" data-act="cdstop">Stop</button></div>
 <div class="restbar" id="restbar" hidden><span>Rest</span><b id="rt">0:00</b><button class="btn" data-act="restadd">+15 s</button><button class="btn" data-act="restskip">Skip</button></div></div></div>`;
 }
@@ -1164,11 +1167,14 @@ async function readText(){
 }
 
 /* ---------- sheet + actions ---------- */
+function autoGrow(t){t.style.height='auto';const h=t.scrollHeight+(t.offsetHeight-t.clientHeight);t.style.height=h+'px';t.classList.toggle('tall',h>=innerHeight*.6)}
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('textarea.ag'))autoGrow(e.target)});
 function renderSheet(){
  const el=$('#sheet'),sb=el.querySelector('.sb'),st=sb?sb.scrollTop:0,same=el.dataset.k===U.sheet;
  if(!U.sheet){el.innerHTML='';el.dataset.k='';document.documentElement.classList.remove('lock');return}
  el.innerHTML=U.sheet==='edit'?sheetEdit():U.sheet==='log'?sheetLog():sheetImport();
  el.dataset.k=U.sheet;document.documentElement.classList.add('lock');
+ el.querySelectorAll('textarea.ag').forEach(autoGrow);
  const nb=el.querySelector('.sb');if(nb&&same)nb.scrollTop=st;
  if(U.sheet==='log')updateTimers();
 }
@@ -1291,7 +1297,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-24.3';
+const APPV='2026-12-25.1';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
