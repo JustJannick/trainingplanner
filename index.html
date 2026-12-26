@@ -340,7 +340,6 @@ body.out .top{padding-bottom:18px}
 .mbars{--h:16px;--s:7px;--r:5px;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 2px 0}
 .mbars::before{content:"";position:absolute;left:2px;right:2px;top:10px;height:var(--h);border-radius:var(--r);pointer-events:none}
 .mind.ok .mbars::before{box-shadow:0 0 16px 6px color-mix(in srgb,var(--me-yes) 80%,transparent)}
-.mind.miss .mbars::before{box-shadow:0 0 16px 6px color-mix(in srgb,var(--me-no) 75%,transparent)}
 .mb{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;min-height:44px;padding:4px 0;background:none;border:0;border-radius:6px;cursor:pointer;color:var(--mute);font:700 12px/1 Barlow,sans-serif;letter-spacing:.05em}
 .mb span{text-align:center}
 .mb i{position:relative;display:block;height:var(--h);margin:0 calc(var(--s) / -2);background:var(--me-none);clip-path:polygon(calc(var(--s) + 1px) 0,calc(100% - 1px) 0,calc(100% - var(--s) - 1px) 100%,1px 100%)}
@@ -1617,7 +1616,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-26.5';
+const APPV='2026-12-26.6';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
