@@ -1,6 +1,6 @@
 // justTrain service worker: makes the app installable and usable offline.
 // Bump VERSION on every release so installed apps notice the update and show "Update now".
-const VERSION = '2026-12-25.3';
+const VERSION = '2026-12-26.1';
 const SHELL = 'tp-shell-' + VERSION;
 const MEDIA = 'tp-media-1';
 const FONTS = 'tp-fonts-1';
@@ -42,37 +42,50 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(SHELL).then(c => c.match(req, { ignoreSearch: true })).then(hit => hit || fetch(req)));
 });
 
-// Reminders: the helper in .github/workflows/reminders.yml sends a push with {title, body, wid, tag, at}.
+// Reminders: the helper in .github/workflows/reminders.yml sends a push with {title, body, wid, tag, at},
+// or for the Mindful eating check-in {kind: 'eat', day}.
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  const eat = d.kind === 'eat';
   const wid = d.wid || '';
-  e.waitUntil(self.registration.showNotification(d.title || 'Time to train', {
-    body: d.body || 'Tap to open justTrain',
+  const start = !eat && d.start !== false;
+  e.waitUntil(self.registration.showNotification(d.title || (eat ? 'Mindful eating' : 'Time to train'), {
+    body: d.body || (eat ? 'Did you eat mindfully today?' : 'Tap to open justTrain'),
     icon: 'icons/jt2-192.png',
     badge: 'icons/badge-96.png',
-    tag: d.tag || 'jt-reminder',
+    tag: d.tag || (eat ? 'jt-eat' : 'jt-reminder'),
     renotify: true,
     timestamp: d.at || Date.now(),
-    data: { wid, start: d.start !== false },
-    actions: [{ action: 'start', title: wid && d.start !== false ? 'Start workout' : 'Open justTrain' }]
+    data: eat ? { kind: 'eat', day: d.day || '' } : { wid, start },
+    actions: eat ? [{ action: 'yes', title: 'Yes' }, { action: 'no', title: 'No' }]
+      : [{ action: 'start', title: wid && start ? 'Start workout' : 'Open justTrain' }]
   }));
 });
 
-// Tapping the notification (or its button) opens justTrain and starts that workout.
+// Tapping a notification opens justTrain. A workout reminder starts that workout; the Mindful eating
+// buttons save the answer; tapping the Mindful eating text just opens the Weekly Goals.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const data = e.notification.data || {};
-  const wid = data.wid || '';
-  const start = data.start !== false;
   const scope = self.registration.scope;
-  const url = start ? new URL('./?start=' + encodeURIComponent(wid), scope).href : new URL('./#setup', scope).href;
+  let url, msg;
+  if (data.kind === 'eat') {
+    const v = e.action === 'yes' || e.action === 'no' ? e.action : '';
+    url = new URL(v ? './?eat=' + v + '&day=' + encodeURIComponent(data.day || '') : './#week', scope).href;
+    msg = v ? { t: 'eat', v, day: data.day || '' } : { t: 'goals' };
+  } else {
+    const wid = data.wid || '';
+    const start = data.start !== false;
+    url = start ? new URL('./?start=' + encodeURIComponent(wid), scope).href : new URL('./#setup', scope).href;
+    msg = start ? { t: 'start', wid } : null;
+  }
   e.waitUntil((async () => {
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const win = list.find(c => c.url.startsWith(scope));
     if (win) {
       try { await win.focus(); } catch (x) {}
-      if (start) win.postMessage({ t: 'start', wid });
+      if (msg) win.postMessage(msg);
       return;
     }
     await self.clients.openWindow(url);

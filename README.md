@@ -68,7 +68,9 @@ service cloud.firestore {
 - `workouts/{id}`: workout templates (`ex` = exercises, each with `sets`, `rest`, `ss` = superset with next, `lib` = linked library exercise id, `focus` = str/end/mob/sta override; empty means auto-detected from the name, type and library category, with stretches counted as mobility)
 - `plan/{YYYY-MM-DD}`: workouts scheduled on a day
 - `sessions/{id}`: logged workouts with the sets that were done. Workouts logged for an earlier day (Week → tap the workout → Log as done, or History → Log a past workout) get that date, a 12:00 start and an estimated duration
-- `reminders/{id}`: `{days: [0-6, 0 = Sunday], time: 'HH:MM', tz, wid ('' = today's planned workout), on, last}`
+- `reminders/{id}`: `{days: [0-6, 0 = Sunday], time: 'HH:MM', tz, wid ('' = today's planned workout), kind ('eat' = Mindful eating check-in), on, last, created}`. Workout reminders also show on the Week board from `created` on
+- `habits/{YYYY-MM-DD}`: `{date, mindful: true | false}`, the Mindful eating answer for that day (no document = not answered)
+- `cfg/main.mindful`: `{target: 0-7 (0 hides it), seeded}`. `seeded` marks that the default 7 PM Mindful eating reminder was made once
 - `push/{id}`: one per phone or computer with notifications on: `{endpoint, keys, name, tz, vapid}`
 - `cfg/push`: `{vapid}`, the public notification key, written by the reminder helper
 - Outside `users/`: `server/vapid` holds the notification key pair. Only the helper (with the service account) can read it; the Firestore rules give the app no access

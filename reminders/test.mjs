@@ -161,4 +161,17 @@ await test('reminder log names the device kind and push service only', async () 
   assert.ok(h.logs.some(l => l.includes('Android phone via Google push')), h.logs.join(' / '));
   assert.ok(!h.logs.join().includes('xyz'));
 });
+await test('Mindful eating: asks with Yes/No data, skips once answered', async () => {
+  const r = { kind: 'eat', days: [0, 1, 2, 3, 4, 5, 6], time: '19:00', tz: TZ, wid: '', on: true, last: 0 };
+  let h = harness(base({ [U + 'reminders/r1']: r }), at('2026-12-26 18:57'));
+  const o = await h.go();
+  assert.equal(o.sent, 1);
+  assert.equal(h.clock, at('2026-12-26 19:00'));
+  assert.deepEqual({ k: h.sent[0].payload.kind, d: h.sent[0].payload.day, t: h.sent[0].payload.title }, { k: 'eat', d: '2026-12-26', t: 'Mindful eating' });
+  h = harness(base({ [U + 'reminders/r1']: r, [U + 'habits/2026-12-26']: { mindful: false } }), at('2026-12-26 19:01'));
+  const o2 = await h.go();
+  assert.equal(o2.sent, 0); assert.equal(o2.skipped, 1);
+  h = harness(base({ [U + 'reminders/r1']: r, [U + 'habits/2026-12-25']: { mindful: true } }), at('2026-12-26 19:01'));
+  assert.equal((await h.go()).sent, 1, "yesterday's answer doesn't count for today");
+});
 console.log(`\n${n} checks passed`);

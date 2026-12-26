@@ -2,7 +2,8 @@
 //
 // Data (all under users/{uid}/, written by the app):
 //   reminders/{id}  {days: [0-6, 0 = Sunday], time: 'HH:MM', tz: 'America/Chicago', wid: workout id or '' for
-//                    "today's planned workout", on: true, last: ms of the last time handled}
+//                    "today's planned workout", kind: 'eat' for the Mindful eating check-in, on: true, last: ms handled}
+//   habits/{date}   {mindful: true | false}  the Mindful eating answer for that day
 //   push/{id}       {endpoint, keys: {p256dh, auth}}  one per phone or computer with notifications on
 //   cfg/push        {vapid: public key}  written here so the app can subscribe
 // Server only (no app access): server/vapid {publicKey, privateKey}, created on the first run.
@@ -163,6 +164,15 @@ export async function run({ db, push, genKeys, test = false, now = () => Date.no
 
     const base = `users/${j.uid}/`;
     const day = localDate(j.occ, j.r.tz);
+    let payload, topic;
+    if (j.r.kind === 'eat') {
+      // Mindful eating check-in: skip once that day is answered.
+      const h = await db.doc(base + 'habits/' + day).get();
+      const v = h.exists ? (h.data() || {}).mindful : undefined;
+      if (typeof v === 'boolean') { out.skipped++; log('Mindful eating is already answered today, so no reminder.'); return; }
+      payload = { title: 'Mindful eating', body: 'Did you eat mindfully today?', kind: 'eat', day, wid: '', tag: 'jt-eat', at: j.occ };
+      topic = 'jteat';
+    } else {
     const sess = await db.collection(base + 'sessions').where('date', '==', day).get();
     const done = new Set(sess.docs.map(d => (d.data() || {}).wid).filter(Boolean));
     let wid = j.r.wid || '';
@@ -177,8 +187,9 @@ export async function run({ db, push, genKeys, test = false, now = () => Date.no
     const w = await db.doc(base + 'workouts/' + wid).get();
     if (!w.exists) { out.skipped++; log('The reminder’s workout was deleted, so no reminder.'); return; }
     const name = String((w.data() || {}).name || 'Your workout').slice(0, 80);
-    const payload = { title: 'Time to train', body: `${name} · tap to start`, wid, tag: 'jt-' + j.ref.id, at: j.occ };
-    const topic = ('jt' + j.ref.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+    payload = { title: 'Time to train', body: `${name} · tap to start`, wid, tag: 'jt-' + j.ref.id, at: j.occ };
+    topic = ('jt' + j.ref.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+    }
 
     const subs = await db.collection(base + 'push').get();
     let n = 0;

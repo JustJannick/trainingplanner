@@ -322,13 +322,53 @@ body.out .tabs{display:none}
 body.out .top{padding-bottom:18px}
 .updbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px);font-weight:600}
 .updbar .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
-:root{--c-str:light-dark(#2a78d6,#3987e5);--c-end:light-dark(#eb6834,#d95926);--c-mob:light-dark(#1baf7a,#199e70);--c-sta:light-dark(#eda100,#c98500)}
+:root{--me-yes:light-dark(#5aa62c,#8fdc5f);--me-no:light-dark(#a9221a,#e5483f);--me-none:light-dark(#c3cad8,#3a4766);--c-str:light-dark(#2a78d6,#3987e5);--c-end:light-dark(#eb6834,#d95926);--c-mob:light-dark(#1baf7a,#199e70);--c-sta:light-dark(#eda100,#c98500)}
 .goals{margin-top:14px;padding:16px 20px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .goals .gh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .goals h2{font:800 24px/1.1 var(--disp)}
 .goals .gsub{color:var(--mute);font-size:14px;white-space:nowrap;margin-right:auto}
 .goals .gh a{font-size:15px;font-weight:600;color:var(--pri);text-decoration:none}
 .rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mind{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mind .mh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}
+.mind .mh b{display:flex;align-items:center;gap:6px;font:700 19px/1.1 var(--disp)}
+.mind .mh b i{width:10px;height:10px;border-radius:2px;background:var(--me-yes);flex:none}
+.mind .mh span{color:var(--mute);font-size:14px}
+.mbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:10px 10px 6px;border-radius:12px;border:1px solid var(--line)}
+.mind.ok .mbars{border-color:color-mix(in srgb,var(--me-yes) 55%,transparent);box-shadow:0 0 14px 1px color-mix(in srgb,var(--me-yes) 38%,transparent)}
+.mind.miss .mbars{border-color:color-mix(in srgb,var(--me-no) 45%,transparent);box-shadow:0 0 14px 1px color-mix(in srgb,var(--me-no) 30%,transparent)}
+.mb{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 0;background:none;border:0;border-radius:6px;cursor:pointer;color:var(--mute);font:700 12px/1 Barlow,sans-serif;letter-spacing:.05em}
+.mb i{display:block;width:calc(100% - 10px);max-width:64px;height:16px;border-radius:3px;transform:skewX(-24deg);background:var(--me-none)}
+.mb.yes i{background:var(--me-yes)}.mb.no i{background:var(--me-no)}
+.mb.tdy span{color:var(--ink)}
+.mb:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.yn{display:flex;gap:6px;flex:none}
+.yn .btn{min-width:56px}
+.yn .btn.on-yes{background:var(--me-yes);border-color:var(--me-yes);color:#0b1a05}
+.yn .btn.on-no{background:var(--me-no);border-color:var(--me-no);color:#fff}
+.titem .rt{display:inline-flex;align-items:center;gap:3px;color:var(--ink);font-weight:600}
+.bell{flex:none;vertical-align:-2px}
+.chip.rem .cn{display:flex;align-items:center;gap:4px}
+@media(min-width:901px){.lastwk .day{min-height:150px}}
+.lastwk .none{color:var(--mute);font-size:14px}
+.wkbar .gsub2{color:var(--mute);font-size:14px;margin-right:auto}
+.cal{border:1px solid var(--line);border-radius:14px;padding:14px 16px 6px;background:var(--card);margin-bottom:18px}
+.cal .gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}
+.cal .gsub{color:var(--mute);font-size:14px}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.ch{font-size:12px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.cd{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;min-height:54px;padding:6px 6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:700 14px/1 Barlow,sans-serif;text-align:left;cursor:pointer}
+.cd.out{opacity:.4;cursor:default;border-style:dashed;background:none}
+.cd.tdy{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.cd em{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%}
+.cd em.y{background:var(--me-yes)}.cd em.n{background:var(--me-no)}
+.cb{display:grid;grid-template-rows:repeat(4,4px);gap:2px}
+.cb i{display:block;border-radius:2px}
+.key i.dot{border-radius:50%}
+.kd{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 6px}
+.progw{margin-top:22px}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.hrow label{font-weight:600}
 .ring{text-align:center;min-width:0}
 .ring svg{width:100%;max-width:120px;height:auto;display:block;margin:0 auto}
 .ring .rv{font:800 21px/1 var(--disp);fill:var(--ink)}
@@ -441,7 +481,7 @@ const PLATES=[{k:'red',n:'Red',c:'#d32b21'},{k:'blue',n:'Blue',c:'#1747c9'},{k:'
 const TYPES={wr:'Weight × reps',r:'Reps only',t:'Timed (countdown)',d:'Distance + time'};
 const COMMON=['Barbell bench press','Dumbbell bench press','Incline dumbbell press','Push-up','Barbell back squat','Goblet squat','Leg press','Romanian deadlift','Deadlift','Hip thrust','Walking lunge','Bulgarian split squat','Leg extension','Seated leg curl','Calf raise','Lat pulldown','Pull-up','Seated cable row','Single-arm dumbbell row','Face pull','Overhead press','Dumbbell shoulder press','Lateral raise','Biceps curl','Hammer curl','Triceps rope pushdown','Skull crusher','Plank','Side plank','Dead bug','Cable crunch','Kettlebell swing','Farmer carry','Treadmill','Rowing machine','Assault bike','Elliptical','Stair climber'];
 const DEF={folders:[{id:'g1',name:'Gym 1',color:'red'},{id:'g2',name:'Gym 2',color:'blue'},{id:'mine',name:'My workouts',color:'yellow'}],unit:'lb'};
-const S={cfg:null,videos:null,workouts:{},plan:{},sessions:{},photos:{},reminders:{},push:{},pushKey:null,active:null};
+const S={cfg:null,videos:null,workouts:{},plan:{},sessions:{},photos:{},reminders:{},push:{},pushKey:null,habits:{},active:null};
 const U={lq:'',lc:'All',lmu:'',leq:'',lshow:60,lview:null,lid:null,lctx:null,lpq:'',view:'week',ws:monday(new Date()),sheet:null,draft:null,dirty:false,isNew:false,hx:'',openSid:null,itab:'text',uid:null,email:'',upd:null,emailOpen:false,ifolder:null,itext:'',ibusy:false,ictl:null,canShots:null,canSample:null,maxImg:5,rest:null,sync:'',ready:false,pending:false};
 let db=null,mode='loading',IDX=null;
 
@@ -507,7 +547,7 @@ function goalsBox(){
   return `<div class="ring">${ringSvg(k,frac,big,small)}<b><i style="background:var(--c-${k})"></i>${n}</b><small>${lines}</small></div>`;
  }).join('');
  const range=fmtD(ws,{month:'short',day:'numeric'})+' – '+fmtD(we,{month:'short',day:'numeric'});
- return `<section class="goals" aria-label="Weekly goals"><div class="gh"><h2>Weekly Goals</h2><span class="gsub">Last 7 days · ${range}</span><a href="#setup" data-act="editgoals">Edit goals</a></div><div class="rings">${rings}</div></section>`;
+ return `<section class="goals" aria-label="Weekly goals"><div class="gh"><h2>Weekly Goals</h2><span class="gsub">Last 7 days · ${range}</span><a href="#setup" data-act="editgoals">Edit goals</a></div><div class="rings">${rings}</div>${mindLine()}</section>`;
 }
 function mixBox(){
  const fm=focusMap(),cur=monday(new Date()),weeks=[];
@@ -528,7 +568,8 @@ function goalsPanel(){
 <div class="gx"><input data-gid="${esc(g.id)}" data-gf="n" inputmode="decimal" value="${esc(g.n)}" aria-label="Amount per week"><span>${g.kind==='d'?du():'× wk'}</span></div>
 <button class="btn icon danger" data-act="delgoal" data-gid="${esc(g.id)}" aria-label="Remove goal">✕</button>
 ${g.kind==='d'?`<label class="fl" style="grid-column:1/-1;margin:0">Exercise name<input data-gid="${esc(g.id)}" data-gf="name" list="exnames" value="${esc(g.name)}" placeholder="e.g. Outdoor Run"></label>`:''}</div>`};
- return `<section class="panel" id="goalsp"><h3>Weekly goals</h3><p class="hint">Each goal fills one ring on the Week tab: a workout done a number of times per week, or a distance for an exercise.</p>${gs.map(row).join('')}<button class="btn" data-act="addgoal">+ Add goal</button></section>`;
+ return `<section class="panel" id="goalsp"><h3>Weekly goals</h3><p class="hint">Each goal fills one ring on the Week tab: a workout done a number of times per week, or a distance for an exercise.</p>${gs.map(row).join('')}<button class="btn" data-act="addgoal">+ Add goal</button>
+<h4 style="margin:18px 0 2px">Daily habit</h4><div class="hrow"><label for="mindt">Mindful eating target</label><select id="mindt">${[7,6,5,4,3,2,1,0].map(n=>`<option value="${n}"${n===mindT()?' selected':''}>${n?n+' of 7 days':'Off (hide it)'}</option>`).join('')}</select></div><p class="hint">Shown under the rings on the Week tab, glowing green when you reach the target over the last 7 days and red when you don’t. Answer it in the Today box, on the 7-day line, or from the reminder.</p></section>`;
 }
 function saveGoals(fn){const c=clone(C());c.goals=clone(goals());fn(c.goals);put('cfg','main',c);render()}
 const COLS={wr:[{f:'w',l:()=>unit(),ph:'0'},{f:'r',l:()=>'Reps',ph:'10'}],r:[{f:'r',l:()=>'Reps',ph:'10'}],t:[{f:'t',l:()=>'Time',ph:'0:45'}],d:[{f:'d',l:()=>du(),ph:'1'},{f:'t',l:()=>'Time',ph:'10:00'}]};
@@ -831,12 +872,13 @@ const cap=name=>window.claude&&window.claude.use?Promise.resolve(window.claude.u
 function subscribe(){
  const st={cfg:0,workouts:0,plan:0,sessions:0};
  const timer=setTimeout(()=>{if(Object.values(st).some(v=>v<2)){setSync('slow');U.ready=true;render()}},10000);
- const got=(k,snap)=>{st[k]=Math.max(st[k],snap.metadata&&snap.metadata.fromCache?1:2);if(st.cfg&&st.workouts&&st.plan)U.ready=true;if(U.ready&&st.workouts&&U.startWid!=null){const w=U.startWid;U.startWid=null;setTimeout(()=>startFromLink(w),400)}if(Object.values(st).every(v=>v===2)){clearTimeout(timer);if(U.sync==='slow'||!U.sync)setSync('saved')}render()};
+ const got=(k,snap)=>{st[k]=Math.max(st[k],snap.metadata&&snap.metadata.fromCache?1:2);if(st.cfg&&st.workouts&&st.plan)U.ready=true;if(U.ready&&st.workouts&&U.startWid!=null){const w=U.startWid;U.startWid=null;setTimeout(()=>startFromLink(w),400)}if(U.ready&&U.eatLink){const x=U.eatLink;U.eatLink=null;setTimeout(()=>eatFromLink(x),400)}if(st.cfg===2){U.cfgLive=true;setTimeout(seedEat,0)}if(Object.values(st).every(v=>v===2)){clearTimeout(timer);if(U.sync==='slow'||!U.sync)setSync('saved')}render()};
  const err=k=>()=>{st[k]=2;U.ready=true;setSync('slow');render()};
  unsubs.push(db.doc('cfg/main').onSnapshot(s=>{S.cfg=s.exists?s.data():null;got('cfg',s)},err('cfg')));
  unsubs.push(db.collection('photos').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});
   const c=U.lctx,sig=()=>c&&U.lview==='detail'?ownPhotos(c.name).map(p=>p.id+p.upd).join():'',b4=sig();S.photos=o;PHX=null;if(c&&sig()!==b4){renderLib();refreshHow()}},()=>{}));
- unsubs.push(db.collection('reminders').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.reminders=o;if(U.ready&&U.view==='setup')render()},()=>{}));
+ unsubs.push(db.collection('reminders').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.reminders=o;if(!(s.metadata&&s.metadata.fromCache))U.remLive=true;seedEat();if(U.ready&&(U.view==='setup'||U.view==='week'))render()},()=>{}));
+ unsubs.push(db.collection('habits').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});S.habits=o;if(U.ready&&(U.view==='week'||U.view==='history'))render()},()=>{}));
  unsubs.push(db.collection('push').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.push=o;checkDevice()},()=>{}));
  unsubs.push(db.doc('cfg/push').onSnapshot(s=>{const k=s.exists&&s.data().vapid||null;if(k!==S.pushKey){S.pushKey=k;checkDevice()}},()=>{}));
  unsubs.push(db.doc('cfg/videos').onSnapshot(s=>{S.videos=s.exists?s.data():null;VIDX=null;if(U.ready)render()},()=>{}));
@@ -849,27 +891,105 @@ function subscribe(){
 function exampleNote(){return Object.values(S.workouts).some(w=>w.example)?'<div class="note"><span>Workouts tagged <b>Example</b> show how things work. Edit them or clear them out.</span><button class="btn sm" data-act="rmex">Remove examples</button></div>':''}
 function todayCard(today,doneToday){
  const d=new Date(),used=new Set();
- const rows=planItems(today).map(it=>{const w=S.workouts[it.wid];if(!w)return '';const s=doneToday.find(x=>x.wid===it.wid&&!used.has(x.id));if(s)used.add(s.id);const f=folderOf(w.folder);
-  return `<div class="titem"><i class="plate big" style="--p:${plateC(f.color)}"></i><div class="tx"><b>${esc(w.name)}</b><small>${esc(f.name)} · ${wMeta(w)}</small></div>${s?`<span class="donebadge">${CHECK} Done</span>`:`<button class="btn pri" data-act="start" data-wid="${esc(w.id)}">Start</button>`}</div>`}).join('');
+ const rems=remsOn(today),wrem=rems.filter(r=>!isEatR(r)),erem=rems.find(isEatR),planR=wrem.find(r=>!r.wid),pis=planItems(today);
+ const bellT=r=>r?`<span class="rt">${BELL}${esc(remTime(r.time))}</span> · `:'';
+ const titem=(w,bell,s)=>{const f=folderOf(w.folder);return `<div class="titem"><i class="plate big" style="--p:${plateC(f.color)}"></i><div class="tx"><b>${esc(w.name)}</b><small>${bell}${esc(f.name)} · ${wMeta(w)}</small></div>${s?`<span class="donebadge">${CHECK} Done</span>`:`<button class="btn pri" data-act="start" data-wid="${esc(w.id)}">Start</button>`}</div>`};
+ const take=wid=>{const s=doneToday.find(x=>x.wid===wid&&!used.has(x.id));if(s)used.add(s.id);return s};
+ let firstPlan=true;
+ const rows=pis.map(it=>{const w=S.workouts[it.wid];if(!w)return '';const s=take(it.wid);const r=wrem.find(x=>x.wid===w.id)||(firstPlan?planR:null);firstPlan=false;return titem(w,bellT(r),s)}).join('');
+ const remRows=wrem.filter((r,i,arr)=>r.wid&&S.workouts[r.wid]&&!pis.some(x=>x.wid===r.wid)&&arr.findIndex(x=>x.wid===r.wid)===i).map(r=>titem(S.workouts[r.wid],bellT(r),take(r.wid))).join('');
+ const mind=mindT()>0?mindRow(today,erem):'';
  const extra=doneToday.filter(s=>!used.has(s.id)).map(s=>`<div class="titem"><i class="plate big" style="--p:${plateC(folderOf(s.folder).color)}"></i><div class="tx"><b>${esc(s.name)}</b><small>${sessMeta(s)}</small></div><span class="donebadge">${CHECK} Done</span></div>`).join('');
  const act=S.active?`<div class="titem"><i class="plate big" style="--p:var(--red)"></i><div class="tx"><b>${esc(S.active.name)}</b><small>${S.active.back?'Logging for '+esc(fmtD(pd(S.active.date),{weekday:'long',month:'short',day:'numeric'})):'In progress, started '+new Date(S.active.start).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</small></div><button class="btn pri" data-act="resume">Resume</button></div>`:'';
- const empty=!rows&&!extra&&!act?'<p class="restday">Nothing planned today.</p>':'';
- return `<section class="today" aria-label="Today"><div class="tdate"><span class="tnum">${d.getDate()}</span><span class="tday">Today<small>${fmtD(d,{weekday:'long'})}, ${fmtD(d,{month:'long',year:'numeric'})}</small></span></div><div class="tbody">${act}${rows}${extra}${empty}<div class="tacts"><button class="btn" data-act="addplan" data-date="${today}">+ Plan a workout today</button>${Object.keys(S.workouts).length?'':'<button class="btn pri" data-act="import">Import from Trainerize</button>'}</div></div></section>`;
+ const empty=!rows&&!remRows&&!extra&&!act?'<p class="restday">Nothing planned today.</p>':'';
+ return `<section class="today" aria-label="Today"><div class="tdate"><span class="tnum">${d.getDate()}</span><span class="tday">Today<small>${fmtD(d,{weekday:'long'})}, ${fmtD(d,{month:'long',year:'numeric'})}</small></span></div><div class="tbody">${act}${rows}${remRows}${extra}${empty}${mind}<div class="tacts"><button class="btn" data-act="addplan" data-date="${today}">+ Plan a workout today</button>${Object.keys(S.workouts).length?'':'<button class="btn pri" data-act="import">Import from Trainerize</button>'}</div></div></section>`;
 }
 function dayCell(d,today,byDate){
  const k=ds(d),done=byDate[k]||[],used=new Set();
  const chips=planItems(k).map(it=>{const w=S.workouts[it.wid];const s=done.find(x=>x.wid===it.wid&&!used.has(x.id));if(s)used.add(s.id);const f=folderOf(w&&w.folder);
   return `<button class="chip${s?' done':''}${w?'':' gone'}" data-act="planmenu" data-date="${k}" data-iid="${esc(it.id)}" style="--p:${plateC(f.color)}"><span class="pl"></span><span class="cn">${esc(w?w.name:'Deleted workout')}</span>${s?CHECK:''}</button>`}).join('');
+ const pk=planItems(k).map(it=>it.wid);
+ const rchips=remsOn(k).filter((r,i,arr)=>!isEatR(r)&&r.wid&&S.workouts[r.wid]&&!pk.includes(r.wid)&&arr.findIndex(x=>x.wid===r.wid)===i).map(r=>{const w=S.workouts[r.wid],s=done.find(x=>x.wid===r.wid&&!used.has(x.id));if(s)used.add(s.id);const f=folderOf(w.folder);
+  return `<button class="chip rem${s?' done':''}" data-act="remday" data-date="${k}" data-rid="${esc(r.id)}" style="--p:${plateC(f.color)}" title="Reminder at ${esc(remTime(r.time))}"><span class="pl"></span><span class="cn">${BELL}<span>${esc(w.name)}</span></span>${s?CHECK:''}</button>`}).join('');
  const extra=done.filter(s=>!used.has(s.id)).map(s=>`<button class="chip done" data-act="viewsess" data-sid="${esc(s.id)}" style="--p:${plateC(folderOf(s.folder).color)}"><span class="pl"></span><span class="cn">${esc(s.name)}</span>${CHECK}</button>`).join('');
  const cls=k===today?' is-today':(k<today?' past':'');
- return `<div class="day${cls}"><div class="dh"><span class="dn">${d.getDate()}</span><span class="dw">${fmtD(d,{weekday:'short'})}</span></div><div class="di">${chips}${extra}<button class="add" data-act="addplan" data-date="${k}" aria-label="Add a workout on ${fmtD(d,{weekday:'long',month:'long',day:'numeric'})}">+ Add</button></div></div>`;
+ return `<div class="day${cls}"><div class="dh"><span class="dn">${d.getDate()}</span><span class="dw">${fmtD(d,{weekday:'short'})}</span></div><div class="di">${chips}${rchips}${extra}<button class="add" data-act="addplan" data-date="${k}" aria-label="Add a workout on ${fmtD(d,{weekday:'long',month:'long',day:'numeric'})}">+ Add</button></div></div>`;
+}
+/* ---------- reminders on the Week page, Mindful eating ---------- */
+const BELL='<svg class="bell" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M10 2.6a4.9 4.9 0 0 0-4.9 4.9v3.1L3.5 13.6h13l-1.6-3V7.5A4.9 4.9 0 0 0 10 2.6zM8.2 15.8a1.9 1.9 0 0 0 3.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const isEatR=r=>!!r&&r.kind==='eat';
+// active reminders that fall on day k (YYYY-MM-DD), not before the reminder was made
+const remsOn=k=>{const wd=pd(k).getDay();return Object.values(S.reminders).filter(r=>r&&r.on&&Array.isArray(r.days)&&r.days.includes(wd)&&ds(new Date(r.created||r.upd||0))<=k).sort((a,b)=>String(a.time).localeCompare(String(b.time)))};
+const mindT=()=>{const m=C().mindful;return m&&m.target!=null?Math.max(0,Math.min(7,+m.target||0)):5};   // 0 = turned off
+const eatOf=k=>{const h=S.habits[k];return h&&typeof h.mindful==='boolean'?h.mindful:null};
+function setEat(k,v){if(v==null)put('habits',k,null);else put('habits',k,{date:k,mindful:!!v,upd:Date.now()});render()}
+function mindRow(k,erem){const v=eatOf(k);
+ return `<div class="titem"><i class="plate big" style="--p:var(--me-yes)"></i><div class="tx"><b>Mindful eating</b><small>${erem?`<span class="rt">${BELL}${esc(remTime(erem.time))}</span> · `:''}${v===true?'Yes today':v===false?'Not today':'Did you eat mindfully today?'}</small></div><div class="yn" role="group" aria-label="Mindful eating today"><button class="btn${v===true?' on-yes':''}" data-act="eat" data-day="${k}" data-v="1" aria-pressed="${v===true}">Yes</button><button class="btn${v===false?' on-no':''}" data-act="eat" data-day="${k}" data-v="0" aria-pressed="${v===false}">No</button></div></div>`}
+function mindLine(){
+ const T=mindT();if(!T)return '';
+ const now=new Date(),days=[6,5,4,3,2,1,0].map(i=>addD(now,-i)),vals=days.map(d=>eatOf(ds(d))),yes=vals.filter(v=>v===true).length;
+ let st=0;for(let i=6;i>=0;i--){if(vals[i]===true)st++;else if(i===6&&vals[i]===null)continue;else break}
+ const bars=days.map((d,i)=>{const v=vals[i],k=ds(d),word=v===true?'yes':v===false?'no':'not answered',long=fmtD(d,{weekday:'long',month:'short',day:'numeric'});
+  return `<button class="mb ${v===true?'yes':v===false?'no':'none'}${i===6?' tdy':''}" data-act="eatday" data-day="${k}" aria-label="${esc(long)}: ${word}. Tap to change." title="${esc(long)}: ${word}"><i></i><span>${fmtD(d,{weekday:'short'}).slice(0,3).toUpperCase()}</span></button>`}).join('');
+ return `<div class="mind ${yes>=T?'ok':'miss'}"><div class="mh"><b><i></i>Mindful eating</b><span>${yes} of 7 days · target ${T}${st>1?` · ${st}-day streak`:''}</span></div><div class="mbars" role="group" aria-label="Mindful eating, last 7 days">${bars}</div></div>`;
+}
+function eatFromLink(x){
+ const day=/^\d{4}-\d{2}-\d{2}$/.test(x.day||'')?x.day:ds(new Date());
+ go('week');
+ if(x.v==='yes'||x.v==='no'){setEat(day,x.v==='yes');toast(x.v==='yes'?'Saved: you ate mindfully today':'Saved: not mindful today. Tomorrow’s a new day')}
+ setTimeout(()=>{const el=document.querySelector('.mind')||document.querySelector('.goals');if(el)el.scrollIntoView({block:'center'})},120);
+}
+function seedEat(){   // one Mindful eating reminder, every day at 7 PM, made once per account
+ if(U.seeded||!U.ready||!U.remLive||!U.cfgLive||!S.cfg)return;U.seeded=true;
+ const c=C();if(c.mindful&&c.mindful.seeded)return;
+ if(!Object.values(S.reminders).some(isEatR))put('reminders','eat-default',{id:'eat-default',kind:'eat',days:[0,1,2,3,4,5,6],time:'19:00',tz:myTZ(),wid:'',on:true,last:Date.now(),created:Date.now(),upd:Date.now()});
+ const n=clone(c);n.mindful=Object.assign({target:5},n.mindful,{seeded:true});put('cfg','main',n);
+}
+async function remMenu(date,rid){
+ const r=S.reminders[rid],w=r&&S.workouts[r.wid];if(!w)return;
+ const today=ds(new Date()),past=date<today,logged=Object.values(S.sessions).some(x=>x&&x.date===date&&x.wid===r.wid);
+ const body=`<p class="hint">${fmtD(pd(date),{weekday:'long',month:'long',day:'numeric'})} · ${esc(folderOf(w.folder).name)}</p><p class="hint">${BELL} Reminder ${esc(remDays(r.days).toLowerCase()==='every day'?'every day':'on '+remDays(r.days))} at ${esc(remTime(r.time))}</p><ol class="exl">${(w.ex||[]).map(e=>`<li><span>${esc(e.name)}</span><b>${esc(exSum(e))}</b></li>`).join('')}</ol>${logged?'<p class="hint">Logged as done ✓</p>':''}`;
+ const btns=[['editr','Edit reminder']];if(date<=today&&!logged)btns.push(['log','Log as done',past?'pri':'']);if(!past)btns.push(['start','Start now','pri']);
+ const x=await ask(w.name,body,btns);
+ if(x.k==='editr'){go('setup');setTimeout(()=>editReminder(rid),50)}else if(x.k==='log')logPast(r.wid,date);else if(x.k==='start')startWorkout(r.wid);
+}
+function lastWeekBox(byDate){
+ const now=new Date(),today=ds(now),days=[6,5,4,3,2,1,0].map(i=>addD(now,-i));
+ const cell=d=>{const k=ds(d),list=(byDate[k]||[]).slice().sort((a,b)=>(a.start||0)-(b.start||0));
+  const chips=list.map(x=>`<button class="chip done" data-act="viewsess" data-sid="${esc(x.id)}" style="--p:${plateC(folderOf(x.folder).color)}"><span class="pl"></span><span class="cn">${esc(x.name)}</span>${CHECK}</button>`).join('');
+  return `<div class="day${k===today?' is-today':''}"><div class="dh"><span class="dn">${d.getDate()}</span><span class="dw">${fmtD(d,{weekday:'short'})}</span></div><div class="di">${chips||'<span class="none">No training</span>'}<button class="add" data-act="logday" data-date="${k}" aria-label="Log a workout for ${fmtD(d,{weekday:'long',month:'long',day:'numeric'})}">+ Log</button></div></div>`};
+ return `<div class="bar wkbar"><h2>Last week</h2><span class="gsub2">Last 7 days · ${fmtD(days[0],{month:'short',day:'numeric'})} – ${fmtD(now,{month:'short',day:'numeric'})}</span></div><div class="week lastwk">${days.map(cell).join('')}</div>`;
+}
+async function pickPastFor(date){
+ if(!Object.keys(S.workouts).length){toast('Build or import a workout first');return}
+ const r=await ask('Log a workout',`<p class="hint">For ${fmtD(pd(date),{weekday:'long',month:'long',day:'numeric'})}</p>`+pickList(),[['cancel','Cancel']]);
+ if(r.k&&r.k.startsWith('w:'))logPast(r.k.slice(2),date);
+}
+/* History: last 30 days, one cell per day with a bar per training focus done */
+function calBox(){
+ const now=new Date(),t=ds(now),st=addD(now,-29),a=ds(st),fm=focusMap(),cats={},T=mindT();
+ sessList().forEach(x=>{if(x.date<a||x.date>t)return;const c=cats[x.date]||(cats[x.date]=new Set());(x.ex||[]).forEach(e=>{if((e.sets||[]).length)c.add(catOf(e,fm))})});
+ let cells='';
+ for(let d=monday(st);ds(d)<=t;d=addD(d,1)){
+  const k=ds(d),c=cats[k]||new Set(),v=T?eatOf(k):null;
+  if(k<a){cells+=`<span class="cd out" aria-hidden="true">${d.getDate()}</span>`;continue}
+  const lab=fmtD(d,{weekday:'long',month:'short',day:'numeric'})+': '+(c.size?CAT4.filter(([x])=>c.has(x)).map(([,n])=>n).join(', '):'no training')+(v===true?'. Mindful eating: yes':v===false?'. Mindful eating: no':'');
+  cells+=`<button class="cd${k===t?' tdy':''}" data-act="calday" data-day="${k}" aria-label="${esc(lab)}" title="${esc(lab)}"><span>${d.getDate()}</span>${v!=null?`<em class="${v?'y':'n'}"></em>`:''}<span class="cb">${CAT4.map(([x])=>`<i${c.has(x)?` style="background:var(--c-${x})"`:''}></i>`).join('')}</span></button>`;
+ }
+ return `<section class="cal" aria-label="Last 30 days"><div class="gh"><h3>Last 30 days</h3><span class="gsub">${fmtD(st,{month:'short',day:'numeric'})} – ${fmtD(now,{month:'short',day:'numeric'})}</span></div><div class="cgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span class="ch" aria-hidden="true">${x}</span>`).join('')}${cells}</div><div class="key">${CAT4.map(([k,n])=>`<span><i style="background:var(--c-${k})"></i>${n}</span>`).join('')}${T?'<span><i class="dot" style="background:var(--me-yes)"></i>Mindful eating</span><span><i class="dot" style="background:var(--me-no)"></i>Not mindful</span>':''}</div></section>`;
+}
+async function calDay(k){
+ const fm=focusMap(),list=sessList().filter(x=>x.date===k).sort((a,b)=>(a.start||0)-(b.start||0)),v=mindT()?eatOf(k):null;
+ const body=(list.length?list.map(x=>{const cs=new Set();(x.ex||[]).forEach(e=>{if((e.sets||[]).length)cs.add(catOf(e,fm))});return `<button class="pick" data-act="dlg" data-k="s:${esc(x.id)}"><b>${esc(x.name)}</b><small>${sessMeta(x)}<br>${CAT4.filter(([c])=>cs.has(c)).map(([c,n])=>`<i class="kd" style="background:var(--c-${c})"></i>${n}`).join(' ')}</small></button>`}).join(''):'<p class="hint">No training logged.</p>')+(v!=null?`<p class="hint">Mindful eating: <b>${v?'yes':'no'}</b></p>`:'');
+ const r=await ask(fmtD(pd(k),{weekday:'long',month:'long',day:'numeric'}),body,[['cancel','Close']]);
+ if(r.k&&r.k.startsWith('s:'))ACT.viewsess({sid:r.k.slice(2)});
 }
 function vWeek(){
  const now=new Date(),today=ds(now),ws=U.ws,days=[0,1,2,3,4,5,6].map(i=>addD(ws,i)),end=days[6];
  const thisWeek=ds(ws)===ds(monday(now)),byDate={};
  for(const s of sessList())(byDate[s.date]||(byDate[s.date]=[])).push(s);
  const range=ws.getMonth()===end.getMonth()?fmtD(ws,{month:'short'})+' '+ws.getDate()+' – '+end.getDate():fmtD(ws,{month:'short',day:'numeric'})+' – '+fmtD(end,{month:'short',day:'numeric'});
- return todayCard(today,byDate[today]||[])+goalsBox()+exampleNote()+`<div class="bar wkbar"><h2>${thisWeek?'This week':ds(ws)<ds(monday(now))?'Past week':'Coming week'}</h2><div class="wnav"><button class="btn icon" data-act="wk" data-d="-1" aria-label="Previous week">‹</button><span class="rng">${range}</span><button class="btn icon" data-act="wk" data-d="1" aria-label="Next week">›</button></div>${thisWeek?'':'<button class="btn" data-act="wk" data-d="0">Back to this week</button>'}<button class="btn" data-act="copyweek">Copy last week’s plan</button></div><div class="week">${days.map(d=>dayCell(d,today,byDate)).join('')}</div>`;
+ return todayCard(today,byDate[today]||[])+goalsBox()+exampleNote()+`<div class="bar wkbar"><h2>${thisWeek?'This week':ds(ws)<ds(monday(now))?'Past week':'Coming week'}</h2><div class="wnav"><button class="btn icon" data-act="wk" data-d="-1" aria-label="Previous week">‹</button><span class="rng">${range}</span><button class="btn icon" data-act="wk" data-d="1" aria-label="Next week">›</button></div>${thisWeek?'':'<button class="btn" data-act="wk" data-d="0">Back to this week</button>'}<button class="btn" data-act="copyweek">Copy last week’s plan</button></div><div class="week">${days.map(d=>dayCell(d,today,byDate)).join('')}</div>`+lastWeekBox(byDate);
 }
 function wCard(w,f,lastDate){
  const ex=w.ex||[],lab=labels(ex);
@@ -904,9 +1024,9 @@ function vHistory(){
  const wk=ss.filter(s=>s.date>=wk0),mo=ss.filter(s=>s.date>=m30),vol=wk.reduce((t,s)=>t+sVol(s),0);
  let cur='',list='';
  for(const s of ss){const m=fmtD(pd(s.date),{month:'long',year:'numeric'});if(m!==cur){cur=m;list+=`<h4 class="mon">${m}</h4>`}list+=sessItem(s)}
- return `<div class="bar"><h2>History</h2>${Object.keys(S.workouts).length?'<button class="btn" data-act="logpast">+ Log a past workout</button>':''}</div>${ss.length?`<div class="stats"><div><b>${wk.length}</b><span>this week</span></div><div><b>${mo.length}</b><span>last 30 days</span></div><div><b>${vol.toLocaleString('en-US')}</b><span>${unit()} lifted this week</span></div><div><b>${ss.length}</b><span>logged in total</span></div></div>`:''}
+ return `<div class="bar"><h2>History</h2>${Object.keys(S.workouts).length?'<button class="btn" data-act="logpast">+ Log a past workout</button>':''}</div>${calBox()}${ss.length?`<div class="stats"><div><b>${wk.length}</b><span>this week</span></div><div><b>${mo.length}</b><span>last 30 days</span></div><div><b>${vol.toLocaleString('en-US')}</b><span>${unit()} lifted this week</span></div><div><b>${ss.length}</b><span>logged in total</span></div></div>`:''}
 <div class="hist"><section class="logs"><h3>Logged workouts</h3>${ss.length?list:'<p class="empty">Nothing logged yet. Start a workout from the Week or Workouts tab and every set you tick will be saved here.</p>'}</section>
-<div class="hcol">${mixBox()}<section class="prog"><h3>Exercise progress</h3><label class="fl" for="hx">Exercise<input id="hx" list="exnames" value="${esc(U.hx)}" placeholder="Start typing, e.g. bench press" autocomplete="off"></label><div id="hxout">${progHtml(U.hx)}</div></section></div></div>`;
+<div class="hcol">${mixBox()}</div></div><section class="prog progw"><h3>Exercise progress</h3><label class="fl" for="hx">Exercise<input id="hx" list="exnames" value="${esc(U.hx)}" placeholder="Start typing, e.g. bench press" autocomplete="off"></label><div id="hxout">${progHtml(U.hx)}</div></section>`;
 }
 /* ---------- reminders ---------- */
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DOW_ORDER=[1,2,3,4,5,6,0];
@@ -915,7 +1035,7 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const remDays=d=>{const x=[...(d||[])].sort((a,b)=>DOW_ORDER.indexOf(a)-DOW_ORDER.indexOf(b));const k=x.join();
  return x.length===7?'Every day':k==='1,2,3,4,5'?'Weekdays':k==='6,0'?'Weekends':x.length?x.map(i=>DOW[i]).join(', '):'No days picked'};
 const remTime=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);const d=new Date(2000,0,1,h||0,m||0);return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
-const remWhat=r=>r.wid?(S.workouts[r.wid]?S.workouts[r.wid].name:'Deleted workout'):'Today’s planned workout';
+const remWhat=r=>r.kind==='eat'?'Mindful eating':r.wid?(S.workouts[r.wid]?S.workouts[r.wid].name:'Deleted workout'):'Today’s planned workout';
 const devKind=()=>/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'phone':'computer';
 const devName=()=>{const u=navigator.userAgent;return (/Android/.test(u)?'Android phone':/iPhone|iPad/.test(u)?'iPhone':/Windows/.test(u)?'Windows computer':/Mac OS/.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':/Linux/.test(u)?'Linux computer':'Device')};
 const b64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
@@ -976,7 +1096,7 @@ function remindersPanel(){
  else dev=`<p class="hint">${nDev?`Reminders go to ${nDev} other device${nDev>1?'s':''}. `:''}Turn on notifications to get reminders on this ${devKind()}.</p><button class="btn pri" data-act="notifon">Turn on notifications</button>`;
  const devs=Object.values(S.push).sort((a,b)=>(a.upd||0)-(b.upd||0));
  const devList=devs.length?`<p class="hint" style="margin:12px 0 6px">Reminders go to:</p><div class="rlist">${devs.map(x=>`<div class="rrow"><div class="rtxt" style="cursor:default"><span>${esc(x.name||'Device')}${U.dev&&U.dev.id===x.id?' (this one)':''}</span><small>Added ${x.upd?esc(fmtD(new Date(x.upd),{month:'short',day:'numeric'})+', '+new Date(x.upd).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})):''}</small></div><button class="btn icon danger" data-act="devdel" data-id="${esc(x.id)}" aria-label="Stop reminders on ${esc(x.name||'this device')}">✕</button></div>`).join('')}</div>`:'';
- return `<section class="panel" id="remp"><h3>Reminders</h3><p class="hint">Get a notification on chosen days and times. Tap it and the workout starts. Days you’ve already done that workout are skipped.</p>
+ return `<section class="panel" id="remp"><h3>Reminders</h3><p class="hint">Get a notification on chosen days and times. Tap a workout reminder and the workout starts; answer the Mindful eating check-in with Yes or No. Days you’ve already done it are skipped.</p>
 ${rows?`<div class="rlist">${rows}</div>`:''}<button class="btn" data-act="remadd">+ Add reminder</button><div class="devbox">${dev}${devList}</div></section>`;
 }
 async function editReminder(id){
@@ -986,15 +1106,15 @@ async function editReminder(id){
  const opt=w=>`<option value="${esc(w.id)}"${w.id===r.wid?' selected':''}>${esc(w.name)}</option>`;
  const body=`<fieldset class="dows"><legend>Days</legend>${DOW_ORDER.map(i=>`<label class="dow"><input type="checkbox" id="rd${i}"${(r.days||[]).includes(i)?' checked':''}><span>${DOW[i]}</span></label>`).join('')}</fieldset>
 <label class="fl">Time<input type="time" id="rtime" value="${esc(r.time||'07:00')}"></label>
-<label class="fl">Workout<select id="rwid"><option value=""${r.wid?'':' selected'}>Today’s planned workout</option>${grp.map(([f,l])=>`<optgroup label="${esc(f.name)}">${l.map(opt).join('')}</optgroup>`).join('')}${loose.map(opt).join('')}${r.wid&&!S.workouts[r.wid]?`<option value="${esc(r.wid)}" selected>Deleted workout</option>`:''}</select></label>
-<p class="hint">With “Today’s planned workout”, days with nothing planned get no reminder.</p>`;
+<label class="fl">Reminder for<select id="rwid"><option value="@eat"${isEatR(r)?' selected':''}>Mindful eating (yes/no check-in)</option><option value=""${r.wid||isEatR(r)?'':' selected'}>Today’s planned workout</option>${grp.map(([f,l])=>`<optgroup label="${esc(f.name)}">${l.map(opt).join('')}</optgroup>`).join('')}${loose.map(opt).join('')}${r.wid&&!S.workouts[r.wid]?`<option value="${esc(r.wid)}" selected>Deleted workout</option>`:''}</select></label>
+<p class="hint">With “Today’s planned workout”, days with nothing planned get no reminder. The Mindful eating check-in asks “Did you eat mindfully today?” with Yes and No buttons, and is skipped once you’ve answered that day.</p>`;
  const res=await ask(old?'Edit reminder':'New reminder',body,old?[['del','Delete','danger'],['cancel','Cancel'],['ok','Save','pri']]:[['cancel','Cancel'],['ok','Save','pri']]);
  if(res.k==='del'){put('reminders',id,null);render();toast('Reminder deleted');return}
  if(res.k!=='ok')return;
  const days=DOW_ORDER.filter(i=>res.v['rd'+i]),time=/^\d{2}:\d{2}$/.test(res.v.rtime||'')?res.v.rtime:'';
  if(!days.length||!time){toast(!days.length?'Pick at least one day':'Pick a time');return editReminder(id)}
- const nid=id||uid();
- put('reminders',nid,{id:nid,days,time,tz:myTZ(),wid:res.v.rwid||'',on:old?old.on!==false:true,last:Date.now(),upd:Date.now()});
+ const nid=id||uid(),eat=res.v.rwid==='@eat';
+ put('reminders',nid,{id:nid,kind:eat?'eat':'w',days,time,tz:myTZ(),wid:eat?'':(res.v.rwid||''),on:old?old.on!==false:true,last:Date.now(),created:old?(old.created||old.upd||Date.now()):Date.now(),upd:Date.now()});
  render();
  toast((old?'Saved: ':'Reminder set: ')+remDays(days)+' at '+remTime(time)+(S.pushKey&&U.dev&&U.dev.state!=='on'&&!Object.keys(S.push).length?' · turn on notifications below':''));
 }
@@ -1008,8 +1128,8 @@ function startFromLink(wid){
 function vSetup(){
  const c=C();
  return `<div class="bar"><h2>Setup</h2></div><div class="setup">
-<section class="panel"><h3>Folders</h3><p class="hint">One folder per gym keeps each trainer’s programme together. Colours follow competition plates.</p>${c.folders.map(f=>{const n=Object.values(S.workouts).filter(w=>w.folder===f.id).length;return `<div class="frow"><i class="plate" style="--p:${plateC(f.color)}"></i><input data-fid="${esc(f.id)}" data-ff="name" value="${esc(f.name)}" aria-label="Folder name" maxlength="40"><select data-fid="${esc(f.id)}" data-ff="color" aria-label="Folder colour">${PLATES.map(p=>`<option value="${p.k}"${p.k===f.color?' selected':''}>${p.n}</option>`).join('')}</select><button class="btn sm danger" data-act="delfolder" data-fid="${esc(f.id)}"${n||c.folders.length<2?' disabled':''} title="${n?'Move or delete its workouts first':'Delete folder'}">Delete</button></div>`}).join('')}<button class="btn" data-act="addfolder">+ Add folder</button></section>
-${goalsPanel()}${remindersPanel()}<section class="panel"><h3>Weight unit</h3><div class="seg" role="group" aria-label="Weight unit">${['lb','kg'].map(u=>`<button data-act="unit" data-u="${u}" aria-pressed="${c.unit===u}">${u}</button>`).join('')}</div><p class="hint">This changes the label only. Numbers you already entered stay as they are.</p></section>
+${remindersPanel()}<section class="panel"><h3>Folders</h3><p class="hint">One folder per gym keeps each trainer’s programme together. Colours follow competition plates.</p>${c.folders.map(f=>{const n=Object.values(S.workouts).filter(w=>w.folder===f.id).length;return `<div class="frow"><i class="plate" style="--p:${plateC(f.color)}"></i><input data-fid="${esc(f.id)}" data-ff="name" value="${esc(f.name)}" aria-label="Folder name" maxlength="40"><select data-fid="${esc(f.id)}" data-ff="color" aria-label="Folder colour">${PLATES.map(p=>`<option value="${p.k}"${p.k===f.color?' selected':''}>${p.n}</option>`).join('')}</select><button class="btn sm danger" data-act="delfolder" data-fid="${esc(f.id)}"${n||c.folders.length<2?' disabled':''} title="${n?'Move or delete its workouts first':'Delete folder'}">Delete</button></div>`}).join('')}<button class="btn" data-act="addfolder">+ Add folder</button></section>
+${goalsPanel()}<section class="panel"><h3>Weight unit</h3><div class="seg" role="group" aria-label="Weight unit">${['lb','kg'].map(u=>`<button data-act="unit" data-u="${u}" aria-pressed="${c.unit===u}">${u}</button>`).join('')}</div><p class="hint">This changes the label only. Numbers you already entered stay as they are.</p></section>
 <section class="panel"><h3>Backup</h3><p class="hint">Your data is already stored in your account. A backup file is an extra copy you can keep anywhere, and it’s also how you bring data in from the Claude version.</p><div class="row"><button class="btn" data-act="savebk">Save backup file</button><label class="btn">Restore from file<input type="file" id="bkf" accept=".json,application/json" hidden></label><button class="btn" data-act="copybk">Copy as text</button><button class="btn" data-act="restore">Restore from the box</button></div><textarea id="bk" rows="4" placeholder="Paste a backup here to restore it" aria-label="Backup text"></textarea></section>
 <section class="panel"><h3>Account</h3><p class="hint">Signed in as <b>${esc(U.email||'you')}</b>. Everything syncs to each phone or computer where you sign in with this account, and works offline too.</p><button class="btn" data-act="signout">Sign out</button>${window.AccessGate&&AccessGate.isOwner()?`<button class="btn" data-act="access">Manage access${AccessGate.waiting()?` (${AccessGate.waiting()} waiting)`:''}</button>`:''}<p class="src">App version ${esc(APPV)}</p></section></div>`;
 }
@@ -1371,8 +1491,13 @@ const ACT={
  libuse:()=>{const x=LIB.byId.get(U.lid);if(x)linkLib(x)},
  libnone:unlinkLib,
  remadd:()=>editReminder(null),
+ eat:d=>{const cur=eatOf(d.day),v=d.v==='1';setEat(d.day,cur===v?null:v)},
+ eatday:d=>{const cur=eatOf(d.day);setEat(d.day,cur===null?true:cur===true?false:null)},
+ remday:d=>remMenu(d.date,d.rid),
+ logday:d=>pickPastFor(d.date),
+ calday:d=>calDay(d.day),
  remedit:d=>editReminder(d.id),
- remtoggle:(d,t)=>{const r=S.reminders[d.id];if(!r)return;const on=!!t.checked;put('reminders',r.id,Object.assign({},r,{on,last:Date.now(),upd:Date.now()}));render();toast(on?'Reminder on':'Reminder off')},
+ remtoggle:(d,t)=>{const r=S.reminders[d.id];if(!r)return;const on=!!t.checked;put('reminders',r.id,Object.assign({},r,{on,last:Date.now(),created:r.created||r.upd||Date.now(),upd:Date.now()}));render();toast(on?'Reminder on':'Reminder off')},
  notifon:notifOn,notifoff:notifOff,notiftest:testNotif,
  devdel:async d=>{const x=S.push[d.id];if(!x)return;if(U.dev&&U.dev.id===d.id){notifOff();return}
   const r=await ask('Stop reminders there?',`<p>Reminders stop going to <b>${esc(x.name||'this device')}</b>. You can turn them on again from that device.</p>`,[['cancel','Cancel'],['ok','Stop','danger pri']]);if(r.k!=='ok')return;put('push',d.id,null);render();toast('Removed')},
@@ -1408,7 +1533,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(U.pending)render()},
 $('#sheet').addEventListener('input',e=>{const t=e.target;if(U.sheet==='edit')edInput(t);else if(U.sheet==='log'&&S.active){if(t.id==='l-note')S.active.note=t.value;else if(t.dataset.s!==undefined){const e=S.active.ex[+t.dataset.i];if(e)setField(e,+t.dataset.i,+t.dataset.s,t.dataset.f,t.value,true)}setActive(S.active)}else if(U.sheet==='import'&&t.id==='i-text')U.itext=t.value});
 $('#sheet').addEventListener('change',e=>{const t=e.target;if(U.sheet==='edit'&&(t.dataset.f==='type'||t.dataset.f==='ss')){edInput(t);renderSheet()}
  if(U.sheet==='edit'&&t.dataset.f==='name'&&t.dataset.s===undefined){const i=+t.dataset.i,ex=U.draft&&U.draft.ex[i],b=t.closest('.exh')&&t.closest('.exh').querySelector('[data-act=howto]');if(ex&&b)b.outerHTML=howBtn('edit',i,ex)}if(U.sheet==='import'&&t.id==='i-folder')U.ifolder=t.value;if(U.sheet==='import'&&t.id==='i-files'){const th=$('#thumbs');if(th)th.innerHTML=[...t.files].slice(0,U.maxImg).map(f=>`<img src="${URL.createObjectURL(f)}" alt="">`).join('');if(t.files.length>U.maxImg)istatus('Only the first '+U.maxImg+' will be read.')}});
-$('#view').addEventListener('change',e=>{const t=e.target;if(t.dataset.gid){const id=t.dataset.gid,f=t.dataset.gf;saveGoals(gs=>{const g=gs.find(x=>x.id===id);if(!g)return;if(f==='cat')g.cat=t.value;else if(f==='n')g.n=Math.max(0,num(t.value));else if(f==='name')g.name=t.value.trim();else if(f==='what'){if(t.value==='d:'){if(g.kind!=='d'){g.kind='d';g.name=''}delete g.wid}else{g.kind='w';g.name=t.value.slice(2);const w=Object.values(S.workouts).find(x=>key(x.name)===key(g.name));if(w)g.wid=w.id;else delete g.wid}}});return}if(t.id==='bkf'&&t.files&&t.files[0]){t.files[0].text().then(x=>{const b=$('#bk');if(b){b.value=x;restore()}});t.value='';return}if(t.id==='lmu'||t.id==='leq'){U[t.id]=t.value;U.lshow=60;$('#lres').innerHTML=libResults();return}if(!t.dataset.fid)return;const c=clone(C()),f=c.folders.find(x=>x.id===t.dataset.fid);if(!f)return;if(t.dataset.ff==='name'){const v=t.value.trim();if(!v){t.value=f.name;return}f.name=v.slice(0,40)}else f.color=t.value;put('cfg','main',c);render()});
+$('#view').addEventListener('change',e=>{const t=e.target;if(t.id==='mindt'){const c=clone(C()),n=+t.value;c.mindful=Object.assign({},c.mindful,{target:n});put('cfg','main',c);render();toast(n?'Mindful eating target: '+n+' of 7 days':'Mindful eating hidden');return}if(t.dataset.gid){const id=t.dataset.gid,f=t.dataset.gf;saveGoals(gs=>{const g=gs.find(x=>x.id===id);if(!g)return;if(f==='cat')g.cat=t.value;else if(f==='n')g.n=Math.max(0,num(t.value));else if(f==='name')g.name=t.value.trim();else if(f==='what'){if(t.value==='d:'){if(g.kind!=='d'){g.kind='d';g.name=''}delete g.wid}else{g.kind='w';g.name=t.value.slice(2);const w=Object.values(S.workouts).find(x=>key(x.name)===key(g.name));if(w)g.wid=w.id;else delete g.wid}}});return}if(t.id==='bkf'&&t.files&&t.files[0]){t.files[0].text().then(x=>{const b=$('#bk');if(b){b.value=x;restore()}});t.value='';return}if(t.id==='lmu'||t.id==='leq'){U[t.id]=t.value;U.lshow=60;$('#lres').innerHTML=libResults();return}if(!t.dataset.fid)return;const c=clone(C()),f=c.folders.find(x=>x.id===t.dataset.fid);if(!f)return;if(t.dataset.ff==='name'){const v=t.value.trim();if(!v){t.value=f.name;return}f.name=v.slice(0,40)}else f.color=t.value;put('cfg','main',c);render()});
 $('#view').addEventListener('input',e=>{if(e.target.id==='hx'){U.hx=e.target.value;$('#hxout').innerHTML=progHtml(U.hx)}if(e.target.id==='lq'){U.lq=e.target.value;U.lshow=60;$('#lres').innerHTML=libResults()}});
 $('#lib').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vurl'){e.preventDefault();ACT.vidsave()}});
 $('#lib').addEventListener('change',e=>{if(e.target.id==='phfile'){addMedia(e.target.files);e.target.value=''}});
@@ -1423,7 +1548,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-25.3';
+const APPV='2026-12-26.1';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
@@ -1475,8 +1600,8 @@ function regSW(){
 window.addEventListener('online',()=>setSync());
 window.addEventListener('offline',()=>setSync());
 function start(){
- try{const q=new URLSearchParams(location.search);if(q.has('start')){U.startWid=q.get('start')||'';history.replaceState(null,'',location.pathname+(location.hash||'#week'))}}catch(e){}
- if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.t==='start'){if(U.ready&&mode==='cloud')startFromLink(d.wid||'');else U.startWid=d.wid||''}});
+ try{const q=new URLSearchParams(location.search);if(q.has('start')){U.startWid=q.get('start')||'';history.replaceState(null,'',location.pathname+(location.hash||'#week'))}if(q.has('eat')){U.eatLink={v:q.get('eat'),day:q.get('day')||''};history.replaceState(null,'',location.pathname+'#week')}}catch(e){}
+ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.t==='start'){if(U.ready&&mode==='cloud')startFromLink(d.wid||'');else U.startWid=d.wid||''}else if(d.t==='eat'){const x={v:d.v,day:d.day||''};if(U.ready&&mode==='cloud')eatFromLink(x);else U.eatLink=x}else if(d.t==='goals'){go('week');setTimeout(()=>{const el=document.querySelector('.goals');if(el)el.scrollIntoView({block:'start'})},80)}});
  readHash();render();loadLib();regSW();
  const cfg=window.FIREBASE_CONFIG;
  if(!window.FB||!cfg||!cfg.apiKey||/^YOUR_/.test(cfg.apiKey)){mode='nocfg';U.ready=true;render();return}
@@ -1490,7 +1615,7 @@ function start(){
   if(user){if(U.uid===user.uid)return;U.uid=user.uid;U.email=user.email||'';db=fbDb(fs,user.uid);mode='cloud';U.ready=false;render();
    const go=()=>{if(U.uid!==user.uid)return;subscribe();loadActive();render()};
    if(window.AccessGate)AccessGate.check(user).then(go);else go()}
-  else{if(window.AccessGate)AccessGate.reset();unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;U.uid=null;U.email='';mode='out';S.cfg=null;S.videos=null;VIDX=null;S.workouts={};S.plan={};S.sessions={};S.photos={};PHX=null;S.reminders={};S.push={};S.pushKey=null;U.dev=null;S.active=null;IDX=null;U.sheet=null;renderSheet();U.ready=true;render()}
+  else{if(window.AccessGate)AccessGate.reset();unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;U.uid=null;U.email='';mode='out';S.cfg=null;S.videos=null;VIDX=null;S.workouts={};S.plan={};S.sessions={};S.photos={};PHX=null;S.reminders={};S.push={};S.pushKey=null;S.habits={};U.dev=null;U.seeded=false;U.remLive=false;U.cfgLive=false;S.active=null;IDX=null;U.sheet=null;renderSheet();U.ready=true;render()}
  });
 }
 start();
