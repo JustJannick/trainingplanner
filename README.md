@@ -87,6 +87,21 @@ Web apps can't schedule notifications on the device itself, so a small helper se
 4. **Turn on notifications** on each phone or computer: in justTrain, **Setup → Reminders → Turn on notifications**, then **Allow**. Use **Show a test notification** to check it.
 5. Delete the downloaded `.json` file. GitHub keeps the secret encrypted.
 
+### On-time trigger (recommended)
+
+GitHub's own 5-minute schedule is best effort: it can start runs late, and on new accounts it sometimes doesn't start them at all. A free external timer makes it dependable: [cron-job.org](https://cron-job.org) asks GitHub to run the helper every 5 minutes.
+
+1. **Make a GitHub token that can only start this workflow.** GitHub → your picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**. Name: `justTrain reminders`. Expiration: the longest offered. Repository access: **Only select repositories** → `trainingplanner`. Permissions → Repository permissions → **Actions: Read and write**. **Generate token** and copy it (starts with `github_pat_`; GitHub shows it only once).
+2. **Create the timer.** Sign up at cron-job.org, then **Create cronjob**:
+   - URL: `https://api.github.com/repos/JustJannick/trainingplanner/actions/workflows/reminders.yml/dispatches`
+   - Execution schedule: **Every 5 minutes**
+   - Advanced → Request method: **POST**
+   - Advanced → Headers: `Authorization` = `Bearer github_pat_…` (your token), `Accept` = `application/vnd.github+json`, `X-GitHub-Api-Version` = `2022-11-28`, `Content-Type` = `application/json`
+   - Advanced → Request body: `{"ref":"main"}`
+3. **Test run** should answer `204 No Content`, and a new run appears under **Actions → Reminders**. Save the job.
+
+When the token expires, the timer's runs fail with `401`; make a new token and replace it in the `Authorization` header.
+
 ### Good to know
 
 - **Timing.** The helper handles reminders due in the next 5 minutes and waits for their minute, so they're usually on time. GitHub sometimes starts runs late when it's busy, so a reminder can occasionally arrive a few minutes late. One more than 40 minutes late is skipped.
