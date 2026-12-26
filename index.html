@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>justTrain</title>
 <meta name="application-name" content="justTrain">
 <meta name="apple-mobile-web-app-title" content="justTrain">
@@ -45,7 +45,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-s
 button{font:inherit}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.top{background:var(--band);color:#fff;padding:18px max(5vw,16px) 0}
+.top{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) max(5vw,16px) 0}
 .top-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
 .top h1{font:800 clamp(32px,5vw,44px)/1.05 var(--disp);letter-spacing:-.01em;margin:0}
 .pill{margin-left:auto;font-size:14px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.16);white-space:nowrap}
@@ -282,7 +282,7 @@ img[data-m]{background:#fff}
 .vjob{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;display:flex;gap:12px;align-items:center;width:min(440px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 .vjob video{flex:none;width:96px;height:64px;object-fit:cover;border-radius:8px;background:#000}
 .vjob span{font-size:14px;line-height:1.35}.vjob b{display:block;font-size:16px}
-@media (max-width:700px){.vjob{bottom:92px}}
+@media (max-width:700px){.vjob{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 .vidadd .row input{flex:1 1 220px}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .lex .thumb{width:72px;height:48px}
@@ -323,7 +323,7 @@ img[data-m]{background:#fff}
 .signin summary{cursor:pointer;font-weight:600;color:var(--pri);min-height:44px;display:flex;align-items:center}
 body.out .tabs{display:none}
 body.out .top{padding-bottom:18px}
-.updbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px);font-weight:600}
+.updbar{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px);font-weight:600}
 .updbar .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
 :root{--me-yes:light-dark(#5aa62c,#8fdc5f);--me-no:light-dark(#a9221a,#e5483f);--me-none:light-dark(#c3cad8,#3a4766);--c-str:light-dark(#2a78d6,#3987e5);--c-end:light-dark(#eb6834,#d95926);--c-mob:light-dark(#1baf7a,#199e70);--c-sta:light-dark(#eda100,#c98500)}
 .goals{margin-top:14px;padding:16px 20px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
@@ -427,31 +427,31 @@ body.out .top{padding-bottom:18px}
 .tabs a{flex:1;text-align:center;border-radius:10px;padding:13px 2px;font-size:17px}
 .tabs a[aria-current=page]{background:#fff;color:#1747c9}
 .top{padding-bottom:16px}
-main{padding-bottom:110px}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .today{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:10px}
 .tnum{font-size:80px}
-.ov{padding:0}
+.ov{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .sheet{border-radius:0;max-height:none}
-#dlg .ov{padding:16px}
+#dlg .ov{padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 #dlg .sheet{border-radius:16px}
 .frm{grid-template-columns:minmax(0,1fr)}
 .frow{grid-template-columns:auto minmax(0,1fr) 6.5em;}
 
 .sbody{padding-left:0}
 .sx{grid-template-columns:minmax(0,1fr)}
-.toast{bottom:96px}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .restinfo{margin-left:0;width:100%}
 .tabs a{font-size:15px;padding:13px 0}
 .lfil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .lfil input{grid-column:1/-1}
 .lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#lib .ov{padding:0}
+#lib .ov{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .sheet.lib{border-radius:0;height:100%}
 }
 @media(prefers-reduced-motion:reduce){.tick.pop{animation:none}.chev{transition:none}}
 /* phones: keep the Today box and Weekly Goals on one screen */
 @media(max-width:600px){
-.top{padding-top:10px;padding-bottom:10px}
+.top{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px}
 .top h1{font-size:28px}
 main{padding-top:12px}
 .today{padding:10px 14px 4px;gap:2px}
@@ -1617,7 +1617,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-26.4';
+const APPV='2026-12-26.5';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
