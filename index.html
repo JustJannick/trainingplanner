@@ -87,6 +87,7 @@ textarea.ag.tall{overflow-y:auto}
 .note .btn{margin-left:auto}
 .today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 32px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .tdate{display:flex;align-items:center;gap:12px;align-self:start}
+.tplus{margin-left:auto;flex:none;font:600 26px/1 Barlow,sans-serif;padding:0 0 3px}
 .tnum{font:800 clamp(72px,10vw,104px)/.8 var(--disp);color:var(--red);letter-spacing:-.03em}
 .tday{font:800 26px/1.05 var(--disp)}
 .tday small{display:block;font:500 15px/1.3 Barlow,sans-serif;color:var(--mute);margin-top:4px}
@@ -336,11 +337,15 @@ body.out .top{padding-bottom:18px}
 .mind .mh b{display:flex;align-items:center;gap:6px;font:700 19px/1.1 var(--disp)}
 .mind .mh b i{width:10px;height:10px;border-radius:2px;background:var(--me-yes);flex:none}
 .mind .mh span{color:var(--mute);font-size:14px}
-.mbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:10px 10px 6px;border-radius:12px;border:1px solid var(--line)}
-.mind.ok .mbars{border-color:color-mix(in srgb,var(--me-yes) 55%,transparent);box-shadow:0 0 14px 1px color-mix(in srgb,var(--me-yes) 38%,transparent)}
-.mind.miss .mbars{border-color:color-mix(in srgb,var(--me-no) 45%,transparent);box-shadow:0 0 14px 1px color-mix(in srgb,var(--me-no) 30%,transparent)}
-.mb{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 0;background:none;border:0;border-radius:6px;cursor:pointer;color:var(--mute);font:700 12px/1 Barlow,sans-serif;letter-spacing:.05em}
-.mb i{display:block;width:calc(100% - 10px);max-width:64px;height:16px;border-radius:3px;transform:skewX(-24deg);background:var(--me-none)}
+.mbars{--h:16px;--s:7px;--r:5px;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 2px 0}
+.mbars::before{content:"";position:absolute;left:2px;right:2px;top:10px;height:var(--h);border-radius:var(--r);pointer-events:none}
+.mind.ok .mbars::before{box-shadow:0 0 10px 3px color-mix(in srgb,var(--me-yes) 55%,transparent)}
+.mind.miss .mbars::before{box-shadow:0 0 10px 3px color-mix(in srgb,var(--me-no) 45%,transparent)}
+.mb{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;min-height:44px;padding:4px 0;background:none;border:0;border-radius:6px;cursor:pointer;color:var(--mute);font:700 12px/1 Barlow,sans-serif;letter-spacing:.05em}
+.mb span{text-align:center}
+.mb i{position:relative;display:block;height:var(--h);margin:0 calc(var(--s) / -2);background:var(--me-none);clip-path:polygon(calc(var(--s) + 1px) 0,calc(100% - 1px) 0,calc(100% - var(--s) - 1px) 100%,1px 100%)}
+.mb:first-child i{margin-left:0;border-radius:var(--r) 0 0 var(--r);clip-path:polygon(0 0,calc(100% - 1px) 0,calc(100% - var(--s) - 1px) 100%,0 100%)}
+.mb:last-child i{margin-right:0;border-radius:0 var(--r) var(--r) 0;clip-path:polygon(calc(var(--s) + 1px) 0,100% 0,100% 100%,1px 100%)}
 .mb.yes i{background:var(--me-yes)}.mb.no i{background:var(--me-no)}
 .mb.tdy span{color:var(--ink)}
 .mb:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
@@ -444,6 +449,40 @@ main{padding-bottom:110px}
 .sheet.lib{border-radius:0;height:100%}
 }
 @media(prefers-reduced-motion:reduce){.tick.pop{animation:none}.chev{transition:none}}
+/* phones: keep the Today box and Weekly Goals on one screen */
+@media(max-width:600px){
+.top{padding-top:10px;padding-bottom:10px}
+.top h1{font-size:28px}
+main{padding-top:12px}
+.today{padding:10px 14px 4px;gap:2px}
+.tdate{gap:10px;align-self:stretch}
+.tnum{font-size:50px}
+.tday{font-size:21px}
+.tday small{font-size:13px;margin-top:2px;white-space:nowrap}
+.tplus{width:40px;height:40px;min-height:40px;font-size:24px}
+.titem{gap:10px;padding:6px 0}
+.titem:last-child{border-bottom:0}
+.titem b{font-size:19px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.titem small{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titem .btn{min-height:44px;padding:0 14px}
+.titem .plate.big{height:34px}
+.restday{font-size:18px;margin:2px 0 4px}
+.yn .btn{min-width:50px;padding:0 10px}
+.goals{margin-top:10px;padding:10px 14px 8px}
+.goals .gh{margin-bottom:4px;gap:8px}
+.goals h2{font-size:21px}
+.goals .grng{display:none}
+.rings{gap:8px 8px}
+.ring{grid-template-columns:60px minmax(0,1fr);column-gap:8px}
+.ring svg{max-width:60px}
+.ring b{font-size:16px}
+.ring small{font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mind{margin-top:8px;padding-top:6px}
+.mind .mh{margin-bottom:0}
+.mind .mh b{font-size:17px}
+.mind .mh span{font-size:13px}
+.mbars{padding-top:4px}.mbars::before{top:8px}
+}
 </style>
 </head>
 <body>
@@ -549,7 +588,7 @@ function goalsBox(){
   return `<div class="ring">${ringSvg(k,frac,big,small)}<b><i style="background:var(--c-${k})"></i>${n}</b><small>${lines}</small></div>`;
  }).join('');
  const range=fmtD(ws,{month:'short',day:'numeric'})+' – '+fmtD(we,{month:'short',day:'numeric'});
- return `<section class="goals" aria-label="Weekly goals"><div class="gh"><h2>Weekly Goals</h2><span class="gsub">Last 7 days · ${range}</span><a href="#setup" data-act="editgoals">Edit goals</a></div><div class="rings">${rings}</div>${mindLine()}</section>`;
+ return `<section class="goals" aria-label="Weekly goals"><div class="gh"><h2>Weekly Goals</h2><span class="gsub">Last 7 days<span class="grng"> · ${range}</span></span><a href="#setup" data-act="editgoals">Edit goals</a></div><div class="rings">${rings}</div>${mindLine()}</section>`;
 }
 function mixBox(){
  const fm=focusMap(),cur=monday(new Date()),weeks=[];
@@ -904,7 +943,7 @@ function todayCard(today,doneToday){
  const extra=doneToday.filter(s=>!used.has(s.id)).map(s=>`<div class="titem"><i class="plate big" style="--p:${plateC(folderOf(s.folder).color)}"></i><div class="tx"><b>${esc(s.name)}</b><small>${sessMeta(s)}</small></div><span class="donebadge">${CHECK} Done</span></div>`).join('');
  const act=S.active?`<div class="titem"><i class="plate big" style="--p:var(--red)"></i><div class="tx"><b>${esc(S.active.name)}</b><small>${S.active.back?'Logging for '+esc(fmtD(pd(S.active.date),{weekday:'long',month:'short',day:'numeric'})):'In progress, started '+new Date(S.active.start).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</small></div><button class="btn pri" data-act="resume">Resume</button></div>`:'';
  const empty=!rows&&!remRows&&!extra&&!act?'<p class="restday">Nothing planned today.</p>':'';
- return `<section class="today" aria-label="Today"><div class="tdate"><span class="tnum">${d.getDate()}</span><span class="tday">Today<small>${fmtD(d,{weekday:'long'})}, ${fmtD(d,{month:'long',year:'numeric'})}</small></span></div><div class="tbody">${act}${rows}${remRows}${extra}${empty}${mind}<div class="tacts"><button class="btn" data-act="addplan" data-date="${today}">+ Plan a workout today</button>${Object.keys(S.workouts).length?'':'<button class="btn pri" data-act="import">Import from Trainerize</button>'}</div></div></section>`;
+ return `<section class="today" aria-label="Today"><div class="tdate"><span class="tnum">${d.getDate()}</span><span class="tday">Today<small>${fmtD(d,{weekday:'long'})}, ${fmtD(d,{month:'long',year:'numeric'})}</small></span><button class="btn icon tplus" data-act="addplan" data-date="${today}" aria-label="Plan a workout today" title="Plan a workout today">+</button></div><div class="tbody">${act}${rows}${remRows}${extra}${empty}${mind}${Object.keys(S.workouts).length?'':'<div class="tacts"><button class="btn pri" data-act="import">Import from Trainerize</button></div>'}</div></section>`;
 }
 function dayCell(d,today,byDate){
  const k=ds(d),done=byDate[k]||[],used=new Set();
@@ -1550,7 +1589,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-26.2';
+const APPV='2026-12-26.3';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
