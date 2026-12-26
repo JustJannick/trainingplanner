@@ -145,4 +145,20 @@ await test('logs never show names, ids or addresses', async () => {
   const all = h.logs.join('\n');
   for (const bad of ['u1', 'w1', 'Core Stability', 'push.example', 'r1']) assert.ok(!all.includes(bad), 'log shows ' + bad);
 });
+await test('test mode sends one test to every device and nothing else', async () => {
+  const h = harness(base({ [U + 'push/d2']: { endpoint: 'https://wns2-bn3p.notify.windows.com/w/?token=abc', keys: { p256dh: 'a', auth: 'b' }, name: 'Windows computer' } }), at('2026-12-25 07:01'));
+  h.opts.test = true;
+  const o = await h.go();
+  assert.equal(o.sent, 2);
+  assert.ok(h.sent.every(x => x.payload.start === false && x.payload.wid === ''));
+  assert.equal(h.db.m.get(U + 'reminders/r1').last, 0, 'reminders untouched');
+  assert.ok(h.logs.some(l => l.startsWith('Windows computer via Microsoft push')));
+  assert.ok(!h.logs.join().includes('token=abc'));
+});
+await test('reminder log names the device kind and push service only', async () => {
+  const h = harness(base({ [U + 'push/d1']: { endpoint: 'https://fcm.googleapis.com/fcm/send/xyz', keys: { p256dh: 'x', auth: 'y' }, name: 'Android phone' } }), at('2026-12-25 07:01'));
+  await h.go();
+  assert.ok(h.logs.some(l => l.includes('Android phone via Google push')), h.logs.join(' / '));
+  assert.ok(!h.logs.join().includes('xyz'));
+});
 console.log(`\n${n} checks passed`);

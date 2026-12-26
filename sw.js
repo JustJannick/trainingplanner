@@ -1,6 +1,6 @@
 // justTrain service worker: makes the app installable and usable offline.
 // Bump VERSION on every release so installed apps notice the update and show "Update now".
-const VERSION = '2026-12-25.2';
+const VERSION = '2026-12-25.3';
 const SHELL = 'tp-shell-' + VERSION;
 const MEDIA = 'tp-media-1';
 const FONTS = 'tp-fonts-1';
@@ -54,23 +54,25 @@ self.addEventListener('push', e => {
     tag: d.tag || 'jt-reminder',
     renotify: true,
     timestamp: d.at || Date.now(),
-    data: { wid },
-    actions: [{ action: 'start', title: wid ? 'Start workout' : 'Open justTrain' }]
+    data: { wid, start: d.start !== false },
+    actions: [{ action: 'start', title: wid && d.start !== false ? 'Start workout' : 'Open justTrain' }]
   }));
 });
 
 // Tapping the notification (or its button) opens justTrain and starts that workout.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const wid = (e.notification.data && e.notification.data.wid) || '';
+  const data = e.notification.data || {};
+  const wid = data.wid || '';
+  const start = data.start !== false;
   const scope = self.registration.scope;
-  const url = new URL('./?start=' + encodeURIComponent(wid), scope).href;
+  const url = start ? new URL('./?start=' + encodeURIComponent(wid), scope).href : new URL('./#setup', scope).href;
   e.waitUntil((async () => {
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const win = list.find(c => c.url.startsWith(scope));
     if (win) {
       try { await win.focus(); } catch (x) {}
-      win.postMessage({ t: 'start', wid });
+      if (start) win.postMessage({ t: 'start', wid });
       return;
     }
     await self.clients.openWindow(url);

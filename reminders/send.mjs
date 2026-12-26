@@ -24,7 +24,7 @@ const push = {
   send: (sub, payload, opt) => webpush.sendNotification(sub, JSON.stringify(payload), opt)
 };
 
-run({ db, push, genKeys: () => webpush.generateVAPIDKeys() })
+run({ db, push, genKeys: () => webpush.generateVAPIDKeys(), test: process.env.TEST === 'true' })
   .then(o => console.log(`Done. Due: ${o.due}, sent: ${o.sent}, skipped: ${o.skipped}, devices removed: ${o.removed}, failed: ${o.failed}, keys shared: ${o.published}.`))
   .catch(e => {
     console.log('Reminders failed: ' + String((e && e.message) || e).replace(/users\/[^/\s'"]+/g, 'users/…'));

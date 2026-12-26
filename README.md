@@ -108,6 +108,7 @@ When the token expires, the timer's runs fail with `401`; make a new token and r
 - **Skipped days.** No reminder if that workout is already logged today. With *Today's planned workout*, the first workout on that day's Week board that isn't done yet is used, and days with nothing planned get no reminder.
 - **Logs are public** in a public repository, so the helper only logs counts, never names, workouts or devices.
 - **If reminders stop:** check **Actions → Reminders** for a red cross. GitHub pauses scheduled workflows after 60 days without activity in the repository; the helper re-enables itself monthly, but if it's shown as disabled, click **Enable workflow**.
+- **Checking that a device gets pushes:** **Actions → Reminders → Run workflow**, tick *Send a test notification to every device now*, **Run workflow**. Every registered device should show “Test from the reminder helper” within a minute, and the run's log lists each device kind with the push service's answer. **Setup → Reminders** lists the devices reminders go to.
 - **Testing the helper locally:** `cd reminders && npm install && npm test` runs the checks in `test.mjs` with a fake database.
 
 ## Releasing a change

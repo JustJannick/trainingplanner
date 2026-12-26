@@ -8,6 +8,11 @@ on:
     - cron: '2-57/5 * * * *'
     - cron: '41 9 1 * *'   # monthly: keep GitHub from pausing the schedule after 60 quiet days
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test notification to every device now (no reminders)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -56,4 +61,5 @@ jobs:
         working-directory: reminders
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          TEST: ${{ inputs.test }}
         run: node send.mjs

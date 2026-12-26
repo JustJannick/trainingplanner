@@ -56,9 +56,20 @@ export function latestOcc(r, ref) {
   return null;
 }
 
+// Which push service an address belongs to (safe to log: no ids).
+export function service(endpoint) {
+  let h = '';
+  try { h = new URL(endpoint).hostname; } catch (e) { return 'unknown service'; }
+  return /fcm\.googleapis|android\.googleapis/.test(h) ? 'Google push (Chrome, Samsung Internet)'
+    : /notify\.windows\.com/.test(h) ? 'Microsoft push (Edge)'
+    : /mozilla/.test(h) ? 'Mozilla push (Firefox)'
+    : /push\.apple\.com/.test(h) ? 'Apple push (Safari)' : 'other push service';
+}
+const devLabel = x => String(x.name || 'Device').replace(/[^A-Za-z ]/g, '').slice(0, 30) || 'Device';
+
 const clean = m => String(m || '').replace(/users\/[^/\s'"]+/g, 'users/…');
 
-export async function run({ db, push, genKeys, now = () => Date.now(), sleep = ms => new Promise(r => setTimeout(r, ms)), log = console.log }) {
+export async function run({ db, push, genKeys, test = false, now = () => Date.now(), sleep = ms => new Promise(r => setTimeout(r, ms)), log = console.log }) {
   const out = { published: 0, due: 0, sent: 0, skipped: 0, removed: 0, failed: 0 };
 
   // 1. Keys for web push, made once and kept where only this helper can read them.
@@ -71,6 +82,28 @@ export async function run({ db, push, genKeys, now = () => Date.now(), sleep = m
     catch (e) { ks = await kref.get(); keys = ks.data(); }
   }
   push.setKeys(keys);
+
+  // Test mode (Run workflow → tick "Send a test notification"): one test to every device, nothing else.
+  if (test) {
+    const subs = await db.collectionGroup('push').get();
+    const payload = { title: 'Test from the reminder helper', body: 'Reminders can reach this device. Tap to open justTrain.', wid: '', start: false, tag: 'jt-test-server', at: now() };
+    let n = 0;
+    for (const s of subs.docs) {
+      const seg = s.ref.path.split('/');
+      if (seg.length !== 4 || seg[0] !== 'users') continue;
+      const x = s.data() || {};
+      if (!x.endpoint || !x.keys) continue;
+      n++;
+      try { const r = await push.send({ endpoint: x.endpoint, keys: x.keys }, payload, { TTL: 600, urgency: 'high' }); out.sent++; log(`${devLabel(x)} via ${service(x.endpoint)}: accepted (${(r && r.statusCode) || 'ok'}).`); }
+      catch (e) {
+        const c = e && e.statusCode;
+        if (c === 404 || c === 410) { await s.ref.delete(); out.removed++; log(`${devLabel(x)} via ${service(x.endpoint)}: no longer exists (${c}), removed it.`); }
+        else { out.failed++; log(`${devLabel(x)} via ${service(x.endpoint)}: failed (${c || clean(e && e.message)}).`); }
+      }
+    }
+    if (!n) log('No device has notifications on.');
+    return out;
+  }
 
   // 2. Tell each justTrain user the public key, so the app can turn notifications on.
   const cfg = await db.collectionGroup('cfg').get();
@@ -152,11 +185,11 @@ export async function run({ db, push, genKeys, now = () => Date.now(), sleep = m
     for (const s of subs.docs) {
       const x = s.data() || {};
       if (!x.endpoint || !x.keys) continue;
-      try { await push.send({ endpoint: x.endpoint, keys: x.keys }, payload, { TTL: 3600, urgency: 'high', topic }); n++; out.sent++; }
+      try { const res = await push.send({ endpoint: x.endpoint, keys: x.keys }, payload, { TTL: 3600, urgency: 'high', topic }); n++; out.sent++; log(`  ${devLabel(x)} via ${service(x.endpoint)}: accepted (${(res && res.statusCode) || 'ok'}).`); }
       catch (e) {
         const c = e && e.statusCode;
-        if (c === 404 || c === 410) { await s.ref.delete(); out.removed++; log('Removed a device that no longer takes notifications.'); }
-        else { out.failed++; log('A notification failed: ' + (c || clean(e && e.message))); }
+        if (c === 404 || c === 410) { await s.ref.delete(); out.removed++; log(`  ${devLabel(x)}: no longer takes notifications (${c}), removed it.`); }
+        else { out.failed++; log(`  ${devLabel(x)} via ${service(x.endpoint)}: failed (${c || clean(e && e.message)}).`); }
       }
     }
     log(n ? `Sent a reminder to ${n} device${n > 1 ? 's' : ''}.` : 'A reminder was due, but no device has notifications on.');

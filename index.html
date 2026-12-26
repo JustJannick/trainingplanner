@@ -972,10 +972,12 @@ function remindersPanel(){
  if(!S.pushKey)dev=`<p class="hint"><b>One-time setup needed.</b> Reminders are sent by a small helper in your GitHub repository. Follow the steps in <a href="https://github.com/JustJannick/trainingplanner#reminders" target="_blank" rel="noopener">the setup guide</a>; it takes about 5 minutes. You can add reminders now; they start once the setup is done.</p>`;
  else if(d.state==='unsupported')dev='<p class="hint">This browser can’t receive notifications from web apps. On Android, open justTrain in Chrome or install it to the home screen.</p>';
  else if(d.state==='blocked')dev='<p class="hint">Notifications are blocked for justTrain on this device. Allow them in the browser’s site settings (or Android Settings → Apps → justTrain → Notifications), then come back.</p>';
- else if(d.state==='on')dev=`<p><span class="ok">${CHECK} Notifications are on for this ${devKind()}.</span>${nDev>1?` Reminders go to ${nDev} devices.`:''}</p><div class="row"><button class="btn" data-act="notiftest">Show a test notification</button><button class="btn" data-act="notifoff">Turn off on this ${devKind()}</button></div>`;
+ else if(d.state==='on')dev=`<p><span class="ok">${CHECK} Notifications are on for this ${devKind()}.</span></p><div class="row"><button class="btn" data-act="notiftest">Show a test notification</button><button class="btn" data-act="notifoff">Turn off on this ${devKind()}</button></div>`;
  else dev=`<p class="hint">${nDev?`Reminders go to ${nDev} other device${nDev>1?'s':''}. `:''}Turn on notifications to get reminders on this ${devKind()}.</p><button class="btn pri" data-act="notifon">Turn on notifications</button>`;
+ const devs=Object.values(S.push).sort((a,b)=>(a.upd||0)-(b.upd||0));
+ const devList=devs.length?`<p class="hint" style="margin:12px 0 6px">Reminders go to:</p><div class="rlist">${devs.map(x=>`<div class="rrow"><div class="rtxt" style="cursor:default"><span>${esc(x.name||'Device')}${U.dev&&U.dev.id===x.id?' (this one)':''}</span><small>Added ${x.upd?esc(fmtD(new Date(x.upd),{month:'short',day:'numeric'})+', '+new Date(x.upd).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})):''}</small></div><button class="btn icon danger" data-act="devdel" data-id="${esc(x.id)}" aria-label="Stop reminders on ${esc(x.name||'this device')}">✕</button></div>`).join('')}</div>`:'';
  return `<section class="panel" id="remp"><h3>Reminders</h3><p class="hint">Get a notification on chosen days and times. Tap it and the workout starts. Days you’ve already done that workout are skipped.</p>
-${rows?`<div class="rlist">${rows}</div>`:''}<button class="btn" data-act="remadd">+ Add reminder</button><div class="devbox">${dev}</div></section>`;
+${rows?`<div class="rlist">${rows}</div>`:''}<button class="btn" data-act="remadd">+ Add reminder</button><div class="devbox">${dev}${devList}</div></section>`;
 }
 async function editReminder(id){
  const old=id&&S.reminders[id],r=old||{days:[1,3,5],time:'07:00',wid:'',on:true};
@@ -1372,6 +1374,8 @@ const ACT={
  remedit:d=>editReminder(d.id),
  remtoggle:(d,t)=>{const r=S.reminders[d.id];if(!r)return;const on=!!t.checked;put('reminders',r.id,Object.assign({},r,{on,last:Date.now(),upd:Date.now()}));render();toast(on?'Reminder on':'Reminder off')},
  notifon:notifOn,notifoff:notifOff,notiftest:testNotif,
+ devdel:async d=>{const x=S.push[d.id];if(!x)return;if(U.dev&&U.dev.id===d.id){notifOff();return}
+  const r=await ask('Stop reminders there?',`<p>Reminders stop going to <b>${esc(x.name||'this device')}</b>. You can turn them on again from that device.</p>`,[['cancel','Cancel'],['ok','Stop','danger pri']]);if(r.k!=='ok')return;put('push',d.id,null);render();toast('Removed')},
  phdel:async d=>{const p=S.photos[d.id];if(!p)return;const vd=isVid(p);const r=await ask(vd?'Remove this video?':'Remove this photo?',`<img src="${phURL(p,'th')}" alt="" style="display:block;max-width:160px;border-radius:8px;margin-bottom:8px"><p>It’s removed from “${esc(p.name)}” everywhere. The library photos${vd?', your other videos':''} and your YouTube video stay.</p>`,[['cancel','Cancel'],['ok','Remove','danger pri']]);if(r.k!=='ok')return;delMedia(p);renderLib();refreshHow();toast(vd?'Video removed':'Photo removed')},
  libadd:async()=>{const x=LIB.byId.get(U.lid);if(!x)return;if(!Object.keys(S.workouts).length){toast('Create a workout first');return}const r=await ask('Add “'+x.n+'” to…',pickList(),[['cancel','Cancel']]);if(!r.k.startsWith('w:'))return;const w=S.workouts[r.k.slice(2)];if(!w)return;const n=clone(w);n.ex=(n.ex||[]).concat([exFromLib(x)]);n.ex.forEach((e,i)=>{if(i===n.ex.length-1)e.ss=false});n.updated=Date.now();put('workouts',n.id,n);toast('Added to “'+w.name+'”')},
  libclose:()=>{U.lview=null;U.lctx=null;U.vEdit=false;renderLib()},
@@ -1419,7 +1423,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-25.2';
+const APPV='2026-12-25.3';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
