@@ -335,12 +335,12 @@ body.out .top{padding-bottom:18px}
 .mind{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .mind .mh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}
 .mind .mh b{display:flex;align-items:center;gap:6px;font:700 19px/1.1 var(--disp)}
-.mind .mh b i{width:10px;height:10px;border-radius:2px;background:var(--me-yes);flex:none}
+.mind .mh b i{width:10px;height:10px;border-radius:2px;background:var(--ink);flex:none}
 .mind .mh span{color:var(--mute);font-size:14px}
 .mbars{--h:16px;--s:7px;--r:5px;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 2px 0}
 .mbars::before{content:"";position:absolute;left:2px;right:2px;top:10px;height:var(--h);border-radius:var(--r);pointer-events:none}
-.mind.ok .mbars::before{box-shadow:0 0 10px 3px color-mix(in srgb,var(--me-yes) 55%,transparent)}
-.mind.miss .mbars::before{box-shadow:0 0 10px 3px color-mix(in srgb,var(--me-no) 45%,transparent)}
+.mind.ok .mbars::before{box-shadow:0 0 16px 6px color-mix(in srgb,var(--me-yes) 80%,transparent)}
+.mind.miss .mbars::before{box-shadow:0 0 16px 6px color-mix(in srgb,var(--me-no) 75%,transparent)}
 .mb{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;min-height:44px;padding:4px 0;background:none;border:0;border-radius:6px;cursor:pointer;color:var(--mute);font:700 12px/1 Barlow,sans-serif;letter-spacing:.05em}
 .mb span{text-align:center}
 .mb i{position:relative;display:block;height:var(--h);margin:0 calc(var(--s) / -2);background:var(--me-none);clip-path:polygon(calc(var(--s) + 1px) 0,calc(100% - 1px) 0,calc(100% - var(--s) - 1px) 100%,1px 100%)}
@@ -482,6 +482,19 @@ main{padding-top:12px}
 .mind .mh b{font-size:17px}
 .mind .mh span{font-size:13px}
 .mbars{padding-top:4px}.mbars::before{top:8px}
+}
+/* phones: rings grow to fill the screen down to the bottom tabs (sized by fitWeek) */
+@media(max-width:600px){
+.goals.big .rings{gap:10px}
+.goals.big .ring{display:block;text-align:center}
+.goals.big .ring svg{max-width:var(--ring,60px);margin:0 auto}
+.goals.big .ring .ru{display:block}
+.goals.big .ring b{justify-content:center;margin-top:4px;font-size:17px}
+.goals.big .ring b i{display:block}
+.goals.big .ring small{font-size:12.5px;-webkit-line-clamp:2}
+.goals.fill{display:flex;flex-direction:column}
+.goals.fill .rings{flex:1;align-content:space-evenly}
+.goals.fill .mind{margin-top:auto}
 }
 </style>
 </head>
@@ -965,7 +978,7 @@ const mindT=()=>{const m=C().mindful;return m&&m.target!=null?Math.max(0,Math.mi
 const eatOf=k=>{const h=S.habits[k];return h&&typeof h.mindful==='boolean'?h.mindful:null};
 function setEat(k,v){if(v==null)put('habits',k,null);else put('habits',k,{date:k,mindful:!!v,upd:Date.now()});render()}
 function mindRow(k,erem){const v=eatOf(k);
- return `<div class="titem"><i class="plate big" style="--p:var(--me-yes)"></i><div class="tx"><b>Mindful eating</b><small>${erem?`<span class="rt">${BELL}${esc(remTime(erem.time))}</span> · `:''}${v===true?'Yes today':v===false?'Not today':'Did you eat mindfully today?'}</small></div><div class="yn" role="group" aria-label="Mindful eating today"><button class="btn${v===true?' on-yes':''}" data-act="eat" data-day="${k}" data-v="1" aria-pressed="${v===true}">Yes</button><button class="btn${v===false?' on-no':''}" data-act="eat" data-day="${k}" data-v="0" aria-pressed="${v===false}">No</button></div></div>`}
+ return `<div class="titem"><i class="plate big" style="--p:var(--ink)"></i><div class="tx"><b>Mindful eating</b><small>${erem?`<span class="rt">${BELL}${esc(remTime(erem.time))}</span> · `:''}${v===true?'Yes today':v===false?'Not today':'Did you eat mindfully today?'}</small></div><div class="yn" role="group" aria-label="Mindful eating today"><button class="btn${v===true?' on-yes':''}" data-act="eat" data-day="${k}" data-v="1" aria-pressed="${v===true}">Yes</button><button class="btn${v===false?' on-no':''}" data-act="eat" data-day="${k}" data-v="0" aria-pressed="${v===false}">No</button></div></div>`}
 function mindLine(){
  const T=mindT();if(!T)return '';
  const now=new Date(),days=[6,5,4,3,2,1,0].map(i=>addD(now,-i)),vals=days.map(d=>eatOf(ds(d))),yes=vals.filter(v=>v===true).length;
@@ -1188,7 +1201,22 @@ function render(){
  const live=S.active&&U.view!=='week'&&U.sheet!=='log'?`<div class="note live"><span>Workout in progress: <b>${esc(S.active.name)}</b></span><button class="btn sm pri" data-act="resume">Resume</button></div>`:'';
  v.innerHTML=live+({week:vWeek,workouts:vWorkouts,exercises:vExercises,history:vHistory,setup:vSetup}[U.view]||vWeek)();
  $('#exnames').innerHTML=allNames().map(n=>`<option value="${esc(n)}"></option>`).join('');
+ if(U.view==='week')fitWeek();
 }
+/* On phones, make Today + Weekly Goals fill the screen: grow the rings (labels below) until the box reaches the
+   bottom tabs, then spread what's left. If even small rings don't fit, keep the compact side-by-side layout. */
+function fitWeek(){
+ const g=document.querySelector('.goals'),nav=document.querySelector('.tabs');if(!g||!nav)return;
+ g.classList.remove('big','fill');g.style.removeProperty('--ring');g.style.removeProperty('min-height');
+ if(U.view!=='week'||!matchMedia('(max-width:600px)').matches||getComputedStyle(nav).position!=='fixed')return;
+ const limit=innerHeight-nav.offsetHeight-12,bottom=()=>g.getBoundingClientRect().bottom+scrollY;
+ g.classList.add('big');let r=0;
+ for(let x=112;x>=60;x-=4){g.style.setProperty('--ring',x+'px');if(bottom()<=limit){r=x;break}}
+ if(!r){g.classList.remove('big');g.style.removeProperty('--ring')}
+ const spare=limit-bottom();if(spare>4){g.style.minHeight=(g.offsetHeight+spare)+'px';g.classList.add('fill')}
+}
+{let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(U.view==='week')fitWeek()},120)})}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(U.view==='week')fitWeek()});
 function go(v){if(location.hash.slice(1)!==v){try{location.hash=v}catch(e){}}U.view=v;render();window.scrollTo(0,0)}
 function readHash(){const h=location.hash.slice(1);if(['week','workouts','exercises','history','setup'].includes(h))U.view=h}
 
@@ -1589,7 +1617,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-26.3';
+const APPV='2026-12-26.4';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
