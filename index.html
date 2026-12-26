@@ -186,7 +186,9 @@ textarea.ag.tall{overflow-y:auto}
 .devbox{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .devbox .ok{color:var(--ok,#16794c);font-weight:700}
 .panel h3{font:800 24px/1.1 var(--disp);margin-bottom:4px}
-.frow{display:grid;grid-template-columns:auto minmax(0,1fr) 7.5em auto;gap:8px;align-items:center;margin-bottom:8px}
+.frow{display:grid;grid-template-columns:auto minmax(0,1fr) 7.5em;gap:8px;align-items:center;margin-bottom:14px}
+.frow .facts{margin-top:-2px!important;grid-column:2/4;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.frow .fcount{color:var(--mute);font-size:13px;margin-right:auto}
 .panel textarea{margin-top:10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px}
 .seg button{border:0;background:var(--card);color:var(--ink);min-height:44px;padding:0 18px;font-weight:600;cursor:pointer}
@@ -429,7 +431,7 @@ main{padding-bottom:110px}
 #dlg .sheet{border-radius:16px}
 .frm{grid-template-columns:minmax(0,1fr)}
 .frow{grid-template-columns:auto minmax(0,1fr) 6.5em;}
-.frow .btn{grid-column:2/4;justify-self:start}
+
 .sbody{padding-left:0}
 .sx{grid-template-columns:minmax(0,1fr)}
 .toast{bottom:96px}
@@ -482,7 +484,7 @@ const TYPES={wr:'Weight × reps',r:'Reps only',t:'Timed (countdown)',d:'Distance
 const COMMON=['Barbell bench press','Dumbbell bench press','Incline dumbbell press','Push-up','Barbell back squat','Goblet squat','Leg press','Romanian deadlift','Deadlift','Hip thrust','Walking lunge','Bulgarian split squat','Leg extension','Seated leg curl','Calf raise','Lat pulldown','Pull-up','Seated cable row','Single-arm dumbbell row','Face pull','Overhead press','Dumbbell shoulder press','Lateral raise','Biceps curl','Hammer curl','Triceps rope pushdown','Skull crusher','Plank','Side plank','Dead bug','Cable crunch','Kettlebell swing','Farmer carry','Treadmill','Rowing machine','Assault bike','Elliptical','Stair climber'];
 const DEF={folders:[{id:'g1',name:'Gym 1',color:'red'},{id:'g2',name:'Gym 2',color:'blue'},{id:'mine',name:'My workouts',color:'yellow'}],unit:'lb'};
 const S={cfg:null,videos:null,workouts:{},plan:{},sessions:{},photos:{},reminders:{},push:{},pushKey:null,habits:{},active:null};
-const U={lq:'',lc:'All',lmu:'',leq:'',lshow:60,lview:null,lid:null,lctx:null,lpq:'',view:'week',ws:monday(new Date()),sheet:null,draft:null,dirty:false,isNew:false,hx:'',openSid:null,itab:'text',uid:null,email:'',upd:null,emailOpen:false,ifolder:null,itext:'',ibusy:false,ictl:null,canShots:null,canSample:null,maxImg:5,rest:null,sync:'',ready:false,pending:false};
+const U={lq:'',lc:'All',lmu:'',leq:'',lshow:60,lview:null,lid:null,lctx:null,lpq:'',view:'week',ws:null,sheet:null,draft:null,dirty:false,isNew:false,hx:'',openSid:null,itab:'text',uid:null,email:'',upd:null,emailOpen:false,ifolder:null,itext:'',ibusy:false,ictl:null,canShots:null,canSample:null,maxImg:5,rest:null,sync:'',ready:false,pending:false};
 let db=null,mode='loading',IDX=null;
 
 const C=()=>S.cfg&&Array.isArray(S.cfg.folders)?S.cfg:DEF;
@@ -985,11 +987,11 @@ async function calDay(k){
  if(r.k&&r.k.startsWith('s:'))ACT.viewsess({sid:r.k.slice(2)});
 }
 function vWeek(){
- const now=new Date(),today=ds(now),ws=U.ws,days=[0,1,2,3,4,5,6].map(i=>addD(ws,i)),end=days[6];
- const thisWeek=ds(ws)===ds(monday(now)),byDate={};
+ const now=new Date(),today=ds(now),ws=U.ws||new Date(now.getFullYear(),now.getMonth(),now.getDate()),days=[0,1,2,3,4,5,6].map(i=>addD(ws,i)),end=days[6];
+ const thisWeek=ds(ws)===today,byDate={};
  for(const s of sessList())(byDate[s.date]||(byDate[s.date]=[])).push(s);
  const range=ws.getMonth()===end.getMonth()?fmtD(ws,{month:'short'})+' '+ws.getDate()+' – '+end.getDate():fmtD(ws,{month:'short',day:'numeric'})+' – '+fmtD(end,{month:'short',day:'numeric'});
- return todayCard(today,byDate[today]||[])+goalsBox()+exampleNote()+`<div class="bar wkbar"><h2>${thisWeek?'This week':ds(ws)<ds(monday(now))?'Past week':'Coming week'}</h2><div class="wnav"><button class="btn icon" data-act="wk" data-d="-1" aria-label="Previous week">‹</button><span class="rng">${range}</span><button class="btn icon" data-act="wk" data-d="1" aria-label="Next week">›</button></div>${thisWeek?'':'<button class="btn" data-act="wk" data-d="0">Back to this week</button>'}<button class="btn" data-act="copyweek">Copy last week’s plan</button></div><div class="week">${days.map(d=>dayCell(d,today,byDate)).join('')}</div>`+lastWeekBox(byDate);
+ return todayCard(today,byDate[today]||[])+goalsBox()+exampleNote()+`<div class="bar wkbar"><h2>${thisWeek?'This week':ds(ws)<today?'Past week':'Coming week'}</h2><div class="wnav"><button class="btn icon" data-act="wk" data-d="-1" aria-label="Previous week">‹</button><span class="rng">${range}</span><button class="btn icon" data-act="wk" data-d="1" aria-label="Next week">›</button></div>${thisWeek?'':'<button class="btn" data-act="wk" data-d="0">Back to this week</button>'}<button class="btn" data-act="copyweek">Copy last week’s plan</button></div><div class="week">${days.map(d=>dayCell(d,today,byDate)).join('')}</div>`+lastWeekBox(byDate);
 }
 function wCard(w,f,lastDate){
  const ex=w.ex||[],lab=labels(ex);
@@ -1000,9 +1002,9 @@ function wCard(w,f,lastDate){
 }
 function vWorkouts(){
  const all=Object.values(S.workouts),fs=C().folders,known=new Set(fs.map(f=>f.id)),last=idx().lastW;
- const sec=(f,list)=>`<section class="fold"><h3><i class="plate" style="--p:${plateC(f.color)}"></i>${esc(f.name)}<small>${pl(list.length,'workout')}</small><button class="btn sm" data-act="new" data-folder="${esc(f.id)}">+ New in ${esc(f.name)}</button></h3>${list.length?`<div class="cards">${list.sort((a,b)=>String(a.name).localeCompare(b.name)).map(w=>wCard(w,f,last.get(w.id))).join('')}</div>`:'<p class="empty">No workouts here yet. Import them from Trainerize or build one.</p>'}</section>`;
+ const sec=(f,list)=>`<section class="fold"><h3><i class="plate" style="--p:${plateC(f.color)}"></i>${esc(f.name)}<small>${pl(list.length,'workout')}</small></h3>${list.length?`<div class="cards">${list.sort((a,b)=>String(a.name).localeCompare(b.name)).map(w=>wCard(w,f,last.get(w.id))).join('')}</div>`:'<p class="empty">No workouts here yet. Add or import them under <a href="#setup">Setup → Folders and new workouts</a>.</p>'}</section>`;
  const orphan=all.filter(w=>!known.has(w.folder));
- return `<div class="bar"><h2>Workouts</h2><button class="btn" data-act="import">Import from Trainerize</button><button class="btn pri" data-act="new">New workout</button></div>${exampleNote()}`+fs.map(f=>sec(f,all.filter(w=>w.folder===f.id))).join('')+(orphan.length?sec({id:'',name:'Unsorted',color:'grey'},orphan):'');
+ return `<div class="bar"><h2>Workouts</h2></div>${exampleNote()}`+fs.map(f=>sec(f,all.filter(w=>w.folder===f.id))).join('')+(orphan.length?sec({id:'',name:'Unsorted',color:'grey'},orphan):'');
 }
 function progHtml(n){
  if(!key(n))return '<p class="empty">Pick an exercise to see each time you did it, your best set and your estimated max.</p>';
@@ -1128,7 +1130,7 @@ function startFromLink(wid){
 function vSetup(){
  const c=C();
  return `<div class="bar"><h2>Setup</h2></div><div class="setup">
-${remindersPanel()}<section class="panel"><h3>Folders</h3><p class="hint">One folder per gym keeps each trainer’s programme together. Colours follow competition plates.</p>${c.folders.map(f=>{const n=Object.values(S.workouts).filter(w=>w.folder===f.id).length;return `<div class="frow"><i class="plate" style="--p:${plateC(f.color)}"></i><input data-fid="${esc(f.id)}" data-ff="name" value="${esc(f.name)}" aria-label="Folder name" maxlength="40"><select data-fid="${esc(f.id)}" data-ff="color" aria-label="Folder colour">${PLATES.map(p=>`<option value="${p.k}"${p.k===f.color?' selected':''}>${p.n}</option>`).join('')}</select><button class="btn sm danger" data-act="delfolder" data-fid="${esc(f.id)}"${n||c.folders.length<2?' disabled':''} title="${n?'Move or delete its workouts first':'Delete folder'}">Delete</button></div>`}).join('')}<button class="btn" data-act="addfolder">+ Add folder</button></section>
+${remindersPanel()}<section class="panel" id="foldp"><h3>Folders and new workouts</h3><p class="hint">One folder per gym keeps each trainer’s programme together. Colours follow competition plates. New and imported workouts show up on the Workouts tab.</p><div class="row" style="margin-bottom:14px"><button class="btn pri" data-act="new">New workout</button><button class="btn" data-act="import">Import from Trainerize</button></div>${c.folders.map(f=>{const n=Object.values(S.workouts).filter(w=>w.folder===f.id).length;return `<div class="frow"><i class="plate" style="--p:${plateC(f.color)}"></i><input data-fid="${esc(f.id)}" data-ff="name" value="${esc(f.name)}" aria-label="Folder name" maxlength="40"><select data-fid="${esc(f.id)}" data-ff="color" aria-label="Folder colour">${PLATES.map(p=>`<option value="${p.k}"${p.k===f.color?' selected':''}>${p.n}</option>`).join('')}</select><div class="facts"><button class="btn sm fnew" data-act="new" data-folder="${esc(f.id)}">+ New in ${esc(f.name)}</button><small class="fcount">${pl(n,'workout')}</small><button class="btn sm danger" data-act="delfolder" data-fid="${esc(f.id)}"${n||c.folders.length<2?' disabled':''} title="${n?'Move or delete its workouts first':'Delete folder'}">Delete</button></div></div>`}).join('')}<button class="btn" data-act="addfolder">+ Add folder</button></section>
 ${goalsPanel()}<section class="panel"><h3>Weight unit</h3><div class="seg" role="group" aria-label="Weight unit">${['lb','kg'].map(u=>`<button data-act="unit" data-u="${u}" aria-pressed="${c.unit===u}">${u}</button>`).join('')}</div><p class="hint">This changes the label only. Numbers you already entered stay as they are.</p></section>
 <section class="panel"><h3>Backup</h3><p class="hint">Your data is already stored in your account. A backup file is an extra copy you can keep anywhere, and it’s also how you bring data in from the Claude version.</p><div class="row"><button class="btn" data-act="savebk">Save backup file</button><label class="btn">Restore from file<input type="file" id="bkf" accept=".json,application/json" hidden></label><button class="btn" data-act="copybk">Copy as text</button><button class="btn" data-act="restore">Restore from the box</button></div><textarea id="bk" rows="4" placeholder="Paste a backup here to restore it" aria-label="Backup text"></textarea></section>
 <section class="panel"><h3>Account</h3><p class="hint">Signed in as <b>${esc(U.email||'you')}</b>. Everything syncs to each phone or computer where you sign in with this account, and works offline too.</p><button class="btn" data-act="signout">Sign out</button>${window.AccessGate&&AccessGate.isOwner()?`<button class="btn" data-act="access">Manage access${AccessGate.waiting()?` (${AccessGate.waiting()} waiting)`:''}</button>`:''}<p class="src">App version ${esc(APPV)}</p></section></div>`;
@@ -1191,7 +1193,7 @@ async function planMenu(date,iid){
   const nd=m.v.mdate;if(m.k==='ok'&&/^\d{4}-\d{2}-\d{2}$/.test(nd||'')&&nd!==date){removePlan(date,iid);addPlan(nd,it.wid);toast('Moved to '+fmtD(pd(nd),{weekday:'long',month:'short',day:'numeric'}))}}
 }
 async function planWorkout(wid){const w=S.workouts[wid];if(!w)return;const r=await ask('Plan “'+w.name+'”',`<label class="fl">Day<input type="date" id="pdate" value="${ds(new Date())}"></label>`,[['cancel','Cancel'],['ok','Add to schedule','pri']]);const nd=r.v.pdate;if(r.k==='ok'&&/^\d{4}-\d{2}-\d{2}$/.test(nd||'')){addPlan(nd,wid);toast('Planned for '+fmtD(pd(nd),{weekday:'long',month:'short',day:'numeric'}))}}
-function copyWeek(){let n=0;for(let i=0;i<7;i++){const src=ds(addD(U.ws,i-7)),dst=ds(addD(U.ws,i)),si=planItems(src);if(!si.length)continue;const di=planItems(dst),have=new Set(di.map(x=>x.wid)),add=si.filter(x=>!have.has(x.wid)).map(x=>({id:uid(),wid:x.wid}));if(add.length){put('plan',dst,{date:dst,items:[...di,...add]});n+=add.length}}toast(n?'Copied '+pl(n,'workout')+' from the week before':'Nothing new to copy from the week before');render()}
+function copyWeek(){let n=0;const n0=new Date(),ws=U.ws||new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());for(let i=0;i<7;i++){const src=ds(addD(ws,i-7)),dst=ds(addD(ws,i)),si=planItems(src);if(!si.length)continue;const di=planItems(dst),have=new Set(di.map(x=>x.wid)),add=si.filter(x=>!have.has(x.wid)).map(x=>({id:uid(),wid:x.wid}));if(add.length){put('plan',dst,{date:dst,items:[...di,...add]});n+=add.length}}toast(n?'Copied '+pl(n,'workout')+' from the week before':'Nothing new to copy from the week before');render()}
 
 /* ---------- workouts ---------- */
 const newEx=()=>({id:uid(),name:'',type:'wr',rest:90,note:'',ss:false,sets:[{w:0,r:10,t:0,d:0},{w:0,r:10,t:0,d:0},{w:0,r:10,t:0,d:0}]});
@@ -1430,7 +1432,7 @@ async function restore(){
  toast('Backup restored');render();
 }
 const ACT={
- wk:d=>{U.ws=d.d==='0'?monday(new Date()):addD(U.ws,7*(+d.d));render()},
+ wk:d=>{const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());U.ws=d.d==='0'?null:addD(U.ws||t0,7*(+d.d));if(U.ws&&ds(U.ws)===ds(t0))U.ws=null;render()},
  copyweek:copyWeek,
  addplan:d=>pickWorkout(d.date),
  planmenu:d=>planMenu(d.date,d.iid),
@@ -1548,7 +1550,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-26.1';
+const APPV='2026-12-26.2';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
