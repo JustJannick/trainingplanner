@@ -1,6 +1,6 @@
 # justTrain
 
-A personal gym training app: plan workouts per gym, schedule them on a week board, log sets with a rest timer, track progress, and look up how to do 876 exercises. Installable on Android and laptops (it's a Progressive Web App) and works offline. Data syncs between devices through Firebase.
+A personal gym training app: plan workouts per gym, schedule them on a week board, log sets with a rest timer, track progress, and keep your own how-to photos and videos per exercise. Installable on Android and laptops (it's a Progressive Web App) and works offline. Data syncs between devices through Firebase.
 
 ## Files
 
@@ -12,12 +12,8 @@ A personal gym training app: plan workouts per gym, schedule them on a week boar
 | `sw.js` | Service worker: offline cache and update prompt |
 | `manifest.webmanifest`, `icons/` | What makes it installable as an app (icons made from the owner's picture) |
 | `img/bg.webp` | The same picture, shown faded behind the app |
-| `lib/ex.json` | Exercise library index: names, muscles, equipment, instructions |
-| `lib/c/<n>.json` | Exercise pictures: looping 2-frame WebP animations, base64, 5 exercises per file (exercise `NNNN` is in file `floor(NNNN/5)`) |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
 | `reminders/`, `.github/workflows/reminders.yml` | The reminder helper: a GitHub Action that sends workout reminders as notifications (see [Reminders](#reminders)) |
-
-Exercise data, photos and instructions come from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (public domain).
 
 ## Data model (Cloud Firestore)
 
@@ -61,11 +57,10 @@ service cloud.firestore {
 
 - `cfg/main`: folders (one per gym, with a plate colour), the weight unit, and `goals` (weekly goal rings: `{cat: str|end|mob|sta, kind: w (workout count) | d (distance of an exercise), name, wid?, n}`; defaults live in `DEF_GOALS` in index.html until edited)
 - `cfg/active`: the workout in progress, if any
-- `cfg/videos`: your own YouTube videos, `list` of `{k, name, url}` where `k` is the exercise name in lower case, or `lib:<library id>` for one saved from the Exercises tab
+- `cfg/videos`: your own YouTube videos, `list` of `{k, name, url}` where `k` is the exercise name in lower case
 - `photos/{id}`: your own photos, one per document: `{k, name, data, th, w, h, upd}`. `k` is the exercise name in lower case, `data` a JPEG (max 1280 px) and `th` a small thumbnail, both as data URLs, so no Firebase Storage is needed. Up to 6 per exercise
 - Your own videos are `photos/{id}` documents with `kind: 'v'`, a poster frame in `data`, and `dur, size, mime, parts`. The video itself is split into `vparts/{id}-{n}` documents of about 680 KB (`{v, i, d}`, base64). Files over 5 MB, or not MP4/WebM, are shrunk in the browser first (720 px, played through once and re-recorded, up to 90 seconds). Up to 3 per exercise. Backup files leave videos out
-- An exercise's `lib` is a Free Exercise DB id, empty for the automatic name match, or `-` when library photos are turned off
-- `workouts/{id}`: workout templates (`ex` = exercises, each with `sets`, `rest`, `ss` = superset with next, `lib` = linked library exercise id, `focus` = str/end/mob/sta override; empty means auto-detected from the name, type and library category, with stretches counted as mobility)
+- `workouts/{id}`: workout templates (`ex` = exercises, each with `sets`, `rest`, `ss` = superset with next, `focus` = str/end/mob/sta override; empty means auto-detected from the name and type, with stretches counted as mobility)
 - `plan/{YYYY-MM-DD}`: workouts scheduled on a day
 - `sessions/{id}`: logged workouts with the sets that were done. Workouts logged for an earlier day (Week → tap the workout → Log as done, or History → Log a past workout) get that date, a 12:00 start and an estimated duration
 - `reminders/{id}`: `{days: [0-6, 0 = Sunday], time: 'HH:MM', tz, wid ('' = today's planned workout), kind ('eat' = Mindful eating check-in), on, last, created}`. Workout reminders also show on the Week board from `created` on
@@ -118,3 +113,5 @@ When the token expires, the timer's runs fail with `401`; make a new token and r
 1. Edit the files.
 2. Bump `VERSION` in `sw.js` and `APPV` in `index.html` (same value, e.g. `2026-12-01.1`).
 3. Commit and push to `main`. GitHub Pages publishes it within a minute or two, and installed apps show **Update now** the next time they open online.
+
+The app used to include an 876-exercise picture library (Free Exercise DB) and an Exercises tab; both were removed in December 2026. Older workouts may still carry a `lib` field on exercises; it is ignored.

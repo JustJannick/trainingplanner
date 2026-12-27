@@ -1,10 +1,9 @@
 // justTrain service worker: makes the app installable and usable offline.
 // Bump VERSION on every release so installed apps notice the update and show "Update now".
-const VERSION = '2026-12-26.7';
+const VERSION = '2026-12-27.1';
 const SHELL = 'tp-shell-' + VERSION;
-const MEDIA = 'tp-media-1';
 const FONTS = 'tp-fonts-1';
-const FILES = ['./', 'index.html', 'fb.js', 'access.js', 'config.js', 'manifest.webmanifest', 'lib/ex.json',
+const FILES = ['./', 'index.html', 'fb.js', 'access.js', 'config.js', 'manifest.webmanifest',
   'img/bg.webp', 'icons/jt2-192.png', 'icons/jt2-512.png', 'icons/jt2-apple-180.png', 'icons/badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -13,7 +12,8 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('tp-shell-') && k !== SHELL).map(k => caches.delete(k))))
+    // tp-media-* held the old exercise library pictures; they are no longer used, so free the space
+    .then(keys => Promise.all(keys.filter(k => (k.startsWith('tp-shell-') && k !== SHELL) || k.startsWith('tp-media-')).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -32,7 +32,6 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
-  if (u.origin === location.origin && u.pathname.includes('/lib/c/')) { e.respondWith(cacheFirst(MEDIA, req)); return; }
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') { e.respondWith(cacheFirst(FONTS, req)); return; }
   if (u.origin !== location.origin) return;
   if (req.mode === 'navigate') {
