@@ -426,6 +426,63 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .sheet.lib{border-radius:0;height:100%}
 }
 @media(prefers-reduced-motion:reduce){.tick.pop{animation:none}.chev{transition:none}}
+/* Inspiration: a feed of cards, square thumbnail left, title + category sticker on top, two lines of text */
+.ichips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(5vw,16px)) 12px 0;padding:0 max(5vw,16px) 2px 0}
+.ichips::-webkit-scrollbar{display:none}
+.ichips button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;min-height:40px;padding:0 14px;font:600 15px Barlow,sans-serif;cursor:pointer}
+.ichips button i{width:9px;height:9px;border-radius:50%;flex:none}
+.ichips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ifeed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:8px}
+.irow{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.irow:hover{border-color:var(--pri)}
+.ith{position:relative;flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;background:#0b1120;display:block}
+.ith img,.ith video{display:block;width:100%;height:100%;object-fit:cover}
+.ith img.yt{transform:scale(1.34)}
+.iplay{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(0,0,0,.55)}
+.iplay::after{content:"";position:absolute;left:10px;top:7px;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.ibdg{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.72);color:#fff;font:600 11px/16px Barlow,sans-serif;font-style:normal;padding:0 5px;border-radius:4px}
+.iempty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#9aa5bd;font:600 11px/1.2 Barlow,sans-serif;text-align:center;padding:4px}
+.itx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ihd{display:flex;align-items:center;gap:8px;min-width:0;height:22px}
+.ihd b{flex:1;min-width:0;font:700 17px/22px Barlow,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icat{flex:0 1 auto;margin-left:auto;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 11.5px/19px Barlow,sans-serif;padding:0 7px;border-radius:5px;background:var(--k);color:#0c1326;letter-spacing:.02em}
+.ip{color:var(--mute);font-size:14px;line-height:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.irow.big{grid-column:1/-1;border-color:light-dark(#e2c867,#6b5a1d);background:linear-gradient(135deg,light-dark(#fff8e6,#1c2235),var(--card) 70%)}
+.irow.big{gap:10px}
+.irow.big .ith{width:148px;height:148px}
+.irow.big .ihd{gap:6px}
+.irow.big .icat{padding:0 6px}
+.irow.big .iplay{width:40px;height:40px;margin:-20px 0 0 -20px}
+.irow.big .iplay::after{left:15px;top:11px;border-left-width:14px;border-top-width:9px;border-bottom-width:9px}
+.pickl{flex:none;font:700 11.5px/19px Barlow,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:light-dark(#946400,#f5c542);white-space:nowrap}
+.ibt{font:800 24px/1.05 var(--disp);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:4px 0 2px}
+.irow.big .ip{-webkit-line-clamp:3;font-size:14.5px}
+.irow.big .ip.l4{-webkit-line-clamp:4}
+.iintro{border:1px dashed var(--line);border-radius:14px;padding:18px;background:var(--card);max-width:640px}
+.iintro p:first-child{margin-top:0;font-size:17px}
+#iview .ov{z-index:55}
+.ivmeta{display:flex;align-items:center;gap:10px;margin:2px 0 8px;color:var(--mute);font-size:14px}
+.ivmeta .icat{margin-left:0;max-width:none}
+.ivtext{white-space:pre-line;font-size:17px;line-height:1.45;margin:0 0 14px}
+.ivimg{margin:0 0 12px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;display:flex;justify-content:center}
+.ivimg img{display:block;max-width:100%;height:auto;max-height:70vh;width:auto}
+.iadd{display:flex;gap:12px;align-items:flex-start;margin-bottom:4px}
+.iadd .ith{width:72px;height:72px;margin-top:24px}
+.iadd2{flex:1;min-width:0}
+.iadd2 .fl{margin-bottom:8px}
+.ior{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+#infn{margin:6px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px 44px;gap:8px;align-items:center;margin-bottom:10px}
+.icsw{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.icsw::after{content:"";width:22px;height:22px;border-radius:6px;background:var(--k)}
+.icrow .fcount{color:var(--mute);font-size:13px;white-space:nowrap}
+@media(max-width:600px){
+.tabs a{flex:1 1 auto;padding:13px 4px;font-size:16px}
+.icrow{grid-template-columns:44px minmax(0,1fr) 44px 44px}
+.icrow .fcount{display:none}
+#iview .ov{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+}
+@media(max-width:370px){.tabs a{font-size:15px;padding:13px 2px}}
 /* phones: keep the Today box and Weekly Goals on one screen */
 @media(max-width:600px){
 .top{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px}
@@ -477,10 +534,11 @@ main{padding-top:12px}
 </head>
 <body>
 <header class="top"><div class="top-in"><h1>justTrain</h1><span class="pill" id="pill" role="status">Loading…</span>
-<nav class="tabs" aria-label="Sections"><a href="#week">Week</a><a href="#workouts">Workouts</a><a href="#history">History</a><a href="#setup">Setup</a></nav></div></header>
+<nav class="tabs" aria-label="Sections"><a href="#week">Week</a><a href="#workouts">Workouts</a><a href="#history">History</a><a href="#inspiration">Inspiration</a><a href="#setup">Setup</a></nav></div></header>
 <main><div class="in" id="view"><p class="empty">Loading your workouts…</p></div></main>
 <div id="sheet"></div>
 <div id="lib"></div>
+<div id="iview"></div>
 <div id="dlg"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <datalist id="exnames"></datalist>
@@ -512,7 +570,7 @@ const PLATES=[{k:'red',n:'Red',c:'#d32b21'},{k:'blue',n:'Blue',c:'#1747c9'},{k:'
 const TYPES={wr:'Weight × reps',r:'Reps only',t:'Timed (countdown)',d:'Distance + time'};
 const COMMON=['Barbell bench press','Dumbbell bench press','Incline dumbbell press','Push-up','Barbell back squat','Goblet squat','Leg press','Romanian deadlift','Deadlift','Hip thrust','Walking lunge','Bulgarian split squat','Leg extension','Seated leg curl','Calf raise','Lat pulldown','Pull-up','Seated cable row','Single-arm dumbbell row','Face pull','Overhead press','Dumbbell shoulder press','Lateral raise','Biceps curl','Hammer curl','Triceps rope pushdown','Skull crusher','Plank','Side plank','Dead bug','Cable crunch','Kettlebell swing','Farmer carry','Treadmill','Rowing machine','Assault bike','Elliptical','Stair climber'];
 const DEF={folders:[{id:'g1',name:'Gym 1',color:'red'},{id:'g2',name:'Gym 2',color:'blue'},{id:'mine',name:'My workouts',color:'yellow'}],unit:'lb'};
-const S={cfg:null,videos:null,workouts:{},plan:{},sessions:{},photos:{},reminders:{},push:{},pushKey:null,habits:{},active:null};
+const S={cfg:null,videos:null,workouts:{},plan:{},sessions:{},photos:{},insp:{},reminders:{},push:{},pushKey:null,habits:{},active:null};
 const U={lview:null,lid:null,lctx:null,view:'week',ws:null,sheet:null,draft:null,dirty:false,isNew:false,hx:'',openSid:null,itab:'text',uid:null,email:'',upd:null,emailOpen:false,ifolder:null,itext:'',ibusy:false,ictl:null,canShots:null,canSample:null,maxImg:5,rest:null,sync:'',ready:false,pending:false};
 let db=null,mode='loading',IDX=null;
 
@@ -599,7 +657,7 @@ function goalsPanel(){
 <button class="btn icon danger" data-act="delgoal" data-gid="${esc(g.id)}" aria-label="Remove goal">✕</button>
 ${g.kind==='d'?`<label class="fl" style="grid-column:1/-1;margin:0">Exercise name<input data-gid="${esc(g.id)}" data-gf="name" list="exnames" value="${esc(g.name)}" placeholder="e.g. Outdoor Run"></label>`:''}</div>`};
  return `<section class="panel" id="goalsp"><h3>Weekly goals</h3><p class="hint">Each goal fills one ring on the Week tab: a workout done a number of times per week, or a distance for an exercise.</p>${gs.map(row).join('')}<button class="btn" data-act="addgoal">+ Add goal</button>
-<h4 style="margin:18px 0 2px">Daily habit</h4><div class="hrow"><label for="mindt">Mindful eating target</label><select id="mindt">${[7,6,5,4,3,2,1,0].map(n=>`<option value="${n}"${n===mindT()?' selected':''}>${n?n+' of 7 days':'Off (hide it)'}</option>`).join('')}</select></div><p class="hint">Shown under the rings on the Week tab, glowing green when you reach the target over the last 7 days and red when you don’t. Answer it in the Today box, on the 7-day line, or from the reminder.</p></section>`;
+<h4 style="margin:18px 0 2px">Daily habit</h4><div class="hrow"><label for="mindt">Mindful eating target</label><select id="mindt">${[7,6,5,4,3,2,1,0].map(n=>`<option value="${n}"${n===mindT()?' selected':''}>${n?n+' of 7 days':'Off (hide it)'}</option>`).join('')}</select></div><p class="hint">Shown under the rings on the Week tab, glowing green when you reach the target over the last 7 days. Answer it in the Today box, on the 7-day line, or from the reminder.</p></section>`;
 }
 function saveGoals(fn){const c=clone(C());c.goals=clone(goals());fn(c.goals);put('cfg','main',c);render()}
 const COLS={wr:[{f:'w',l:()=>unit(),ph:'0'},{f:'r',l:()=>'Reps',ph:'10'}],r:[{f:'r',l:()=>'Reps',ph:'10'}],t:[{f:'t',l:()=>'Time',ph:'0:45'}],d:[{f:'d',l:()=>du(),ph:'1'},{f:'t',l:()=>'Time',ph:'10:00'}]};
@@ -665,7 +723,7 @@ async function nextVideo(){
  const j=VQ[0];if(!j){VJOB=null;return}VJOB=j;
  try{await makeVideo(j);toast('Video added to “'+j.name+'”')}
  catch(e){const m=e&&e.message;toast(m==='long'?'That video is longer than '+VID_SEC+' seconds. Trim it on your phone first, then add it.':m==='big'?'That video is still too large after shrinking. Try a shorter clip.':m==='norec'?'This browser can’t shrink videos. Use an MP4 under 5 MB, or try Chrome.':'That video couldn’t be read here. Try an MP4 from your phone.')}
- finally{const el=$('#vjob');if(el)el.remove();VQ.shift();VJOB=null;renderLib();refreshHow();if(VQ.length)nextVideo()}
+ finally{const el=$('#vjob');if(el)el.remove();VQ.shift();VJOB=null;renderLib();refreshHow();if(U.view==='inspiration')render();if(U.iview)renderIView();if(VQ.length)nextVideo()}
 }
 function vidOpen(f){return new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.dataset.u=u;
  const to=setTimeout(()=>rej(new Error('decode')),30000);v.onerror=()=>{clearTimeout(to);rej(new Error('decode'))};
@@ -728,7 +786,7 @@ function vidURL(p){if(VURL.has(p.id))return Promise.resolve(VURL.get(p.id));
   const arr=docs.map(d=>{const x=d.exists&&d.data();if(!x||!x.d)throw new Error('missing');return fromB64(x.d)});
   const u=URL.createObjectURL(new Blob(arr,{type:p.mime||'video/mp4'}));VURL.set(p.id,u);return u})().catch(e=>{VLOAD.delete(p.id);throw e}));
  return VLOAD.get(p.id)}
-function loadVids(){document.querySelectorAll('#lib video[data-vid]:not([src])').forEach(v=>{const p=S.photos[v.dataset.vid];if(!p)return;
+function loadVids(){document.querySelectorAll('#lib video[data-vid]:not([src]),#iview video[data-vid]:not([src])').forEach(v=>{const p=S.photos[v.dataset.vid];if(!p)return;
  vidURL(p).then(u=>{if(!v.isConnected)return;v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e101;const h=()=>{if(isFinite(v.duration)){v.removeEventListener('durationchange',h);v.currentTime=0}};v.addEventListener('durationchange',h)}},{once:true});v.preload='metadata';v.src=u})
  .catch(()=>{const fg=v.closest('figure');if(fg&&!fg.querySelector('.verr'))fg.insertAdjacentHTML('beforeend','<p class="verr">This video couldn’t load. Check your connection and open it again.</p>')})})}
 async function delMedia(p){put('photos',p.id,null);if(isVid(p)){for(let i=0;i<(p.parts||0);i++)rawSet('vparts/'+p.id+'-'+i,null).catch(()=>{});const u=VURL.get(p.id);if(u){URL.revokeObjectURL(u);VURL.delete(p.id)}}}
@@ -783,6 +841,124 @@ function openHowto(where,i){
  renderLib();
 }
 
+/* ---------- inspiration: videos and pictures that keep you going ---------- */
+// insp/{id}: {id, title, text, cat, kind: 'yt' (YouTube, url) | 'p' (photo) | 'v' (video), created, upd}
+// A photo or video from the phone is a photos/{id} document with k 'insp:<item id>'; videos keep their pieces in vparts, like exercise videos.
+// Categories live in cfg/main.icats [{id, name, c (colour index)}]; DEF_ICATS until edited in Setup.
+const ICOL=['#f5c542','#4ade80','#8ab4ff','#bef264','#c4b5fd','#fdba74','#f9a8d4','#5eead4'];
+const DEF_ICATS=[{id:'mot',name:'Motivation',c:0},{id:'tec',name:'Technique',c:2},{id:'mob',name:'Mobility',c:1},{id:'eat',name:'Mindful eating',c:3},{id:'rec',name:'Recovery',c:4}];
+const icats=()=>Array.isArray(C().icats)?C().icats:DEF_ICATS;
+const icatOf=id=>(id&&icats().find(c=>c.id===id))||null;
+const icol=c=>ICOL[((c&&c.c)||0)%ICOL.length];
+const iKey=id=>'insp:'+id;
+const iMedia=id=>{const l=phMap().get(iKey(id));return l&&l.length?l[l.length-1]:null};
+const iWait=id=>VQ.some(j=>j.k===iKey(id));
+const iList=()=>Object.values(S.insp).filter(x=>x&&x.id).sort((a,b)=>(b.created||0)-(a.created||0)||String(b.id).localeCompare(a.id));
+const ytImg=y=>'https://i.ytimg.com/vi/'+y.id+'/hqdefault.jpg';
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* Today's pick: a shuffled round through everything, so each one comes up once before any repeats; same pick all day on every device */
+function iPick(list){
+ if(!list.length)return null;if(list.length===1)return list[0];
+ const ids=list.map(x=>x.id).sort(),n=ids.length,d=new Date(),day=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+ const perm=c=>{const a=ids.slice(),r=rng(c*7919+n*104729+17);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const cyc=Math.floor(day/n),a=perm(cyc),prev=perm(cyc-1);if(a[0]===prev[n-1])[a[0],a[1]]=[a[1],a[0]];
+ return S.insp[a[day%n]]||list[0];
+}
+function iThumb(it,big){
+ let inner='',play=false,badge='';
+ if(it.kind==='yt'){const y=ytParse(it.url);if(y){inner=`<img class="yt" src="${ytImg(y)}" alt="" loading="lazy">`;play=true}}
+ else{const p=iMedia(it.id);
+  if(p){inner=`<img src="${phURL(p,big?'data':'th')}" alt="">`;if(isVid(p)){play=true;badge=p.dur?fmtT(p.dur):''}else badge='Photo'}
+  else inner=`<span class="iempty">${iWait(it.id)?'Preparing…':it.kind==='v'?'No video':'No photo'}</span>`}
+ return `<span class="ith">${inner}${play?'<i class="iplay"></i>':''}${badge?`<i class="ibdg">${badge}</i>`:''}</span>`;
+}
+const iSticker=it=>{const c=icatOf(it.cat);return c?`<span class="icat" style="--k:${icol(c)}">${esc(c.name)}</span>`:''};
+function iRow(it,big){
+ const t=esc(it.title||'Untitled'),x=esc(it.text||''),a=`class="irow${big?' big':''}" data-act="iopen" data-id="${esc(it.id)}"`;
+ if(big)return `<button ${a}>${iThumb(it,true)}<span class="itx"><span class="ihd"><span class="pickl">★ Today’s pick</span>${iSticker(it)}</span><b class="ibt">${t}</b>${x?`<span class="ip${String(it.title||'').length<=16?' l4':''}">${x}</span>`:''}</span></button>`;
+ return `<button ${a}>${iThumb(it)}<span class="itx"><span class="ihd"><b>${t}</b>${iSticker(it)}</span>${x?`<span class="ip">${x}</span>`:''}</span></button>`;
+}
+function vInsp(){
+ const all=iList(),cs=icats(),f=U.icat&&cs.some(c=>c.id===U.icat)?U.icat:'';
+ const head=`<div class="bar"><h2>Inspiration</h2><button class="btn pri" data-act="iadd">+ Add</button></div>`;
+ if(!all.length)return head+`<div class="iintro"><p>Keep what gets you going in one place: YouTube videos, or videos and pictures from your phone. Give each one a title, a short note and a category. Every day one of them is picked for you and shown at the top.</p><button class="btn pri" data-act="iadd">+ Add your first one</button><p class="hint" style="margin-bottom:0">Categories are set up on the Setup tab.</p></div>`;
+ const chips=`<div class="ichips" role="group" aria-label="Show category"><button data-act="icat" data-c="" aria-pressed="${!f}">All</button>${cs.map(c=>`<button data-act="icat" data-c="${esc(c.id)}" aria-pressed="${f===c.id}"><i style="background:${icol(c)}"></i>${esc(c.name)}</button>`).join('')}</div>`;
+ let list=f?all.filter(x=>x.cat===f):all,pick=null;
+ if(!f){pick=iPick(all);list=list.filter(x=>x!==pick)}
+ return head+chips+`<div class="ifeed">${pick?iRow(pick,true):''}${list.map(x=>iRow(x)).join('')}</div>${f&&!list.length?`<p class="empty">Nothing in ${esc(icatOf(f).name)} yet.</p>`:''}`;
+}
+function renderIView(){
+ const el=$('#iview');if(!el)return;const it=U.iview&&S.insp[U.iview];if(!it){el.innerHTML='';U.iview=null;return}
+ const y=it.kind==='yt'&&ytParse(it.url),p=it.kind!=='yt'&&iMedia(it.id);let media='';
+ if(y)media=`<div class="vid${y.tall?' tall':''}"><iframe src="https://www.youtube-nocookie.com/embed/${y.id}?rel=0&playsinline=1&modestbranding=1${y.t?'&start='+y.t:''}" title="${esc(it.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+ else if(p&&isVid(p))media=`<div class="vids"><figure><video controls playsinline preload="none" poster="${phURL(p,'data')}" data-vid="${esc(p.id)}" width="${p.w||''}" height="${p.h||''}" aria-label="${esc(it.title)}"></video></figure></div>`;
+ else if(p)media=`<figure class="ivimg"><img src="${phURL(p,'data')}" alt="${esc(it.title)}" width="${p.w||''}" height="${p.h||''}"></figure>`;
+ else media=`<p class="hint">${iWait(it.id)?'The video is being prepared. It shows here when it’s done.':'The '+(it.kind==='v'?'video':'photo')+' is missing. Tap Edit to add it again.'}</p>`;
+ el.innerHTML=`<div class="ov" data-act="ivbg"><div class="sheet lib" role="dialog" aria-modal="true" aria-labelledby="ivh"><div class="sh"><h2 id="ivh">${esc(it.title||'Untitled')}</h2><button class="btn" data-act="ivclose">Close</button></div><div class="sb">${media}
+<div class="ivmeta">${iSticker(it)}<span>Added ${esc(fmtD(new Date(it.created||Date.now()),{month:'short',day:'numeric',year:'numeric'}))}</span></div>
+${it.text?`<p class="ivtext">${esc(it.text)}</p>`:''}<div class="row">${y?`<a class="btn" href="${ytWatch(y)}" target="_blank" rel="noopener">Open in YouTube</a>`:''}<button class="btn" data-act="iedit" data-id="${esc(it.id)}">Edit</button><button class="btn danger" data-act="idel" data-id="${esc(it.id)}">Delete</button></div></div></div></div>`;
+ loadVids();
+}
+const ITITLE=new Map();
+function ytTitle(y){
+ if(ITITLE.has(y.id))return ITITLE.get(y.id);
+ const w=ytWatch(y),get=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);try{const r=await fetch(u,{signal:ac.signal,credentials:'omit'});if(!r.ok)return '';const j=await r.json();return String((j&&j.title)||'').trim()}catch(e){return ''}finally{clearTimeout(t)}};
+ const pr=(async()=>{for(const u of ['https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(w),'https://noembed.com/embed?url='+encodeURIComponent(w)]){const t=await get(u);if(t)return t.slice(0,80)}ITITLE.delete(y.id);return ''})();
+ ITITLE.set(y.id,pr);return pr;
+}
+let IPVU=null;
+function iPrevFile(f){if(IPVU)URL.revokeObjectURL(IPVU);IPVU=URL.createObjectURL(f);const v=/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm|mkv|3gp)$/i.test(f.name||'');
+ return v?`<video src="${IPVU}#t=0.5" muted playsinline preload="metadata"></video><i class="iplay"></i>`:`<img src="${IPVU}" alt="">`}
+function iPrev(url,old){const y=ytParse(url);if(y)return `<img class="yt" src="${ytImg(y)}" alt="">`;if(U.ifile)return iPrevFile(U.ifile);const p=old&&old.kind!=='yt'&&iMedia(old.id);return p?`<img src="${phURL(p,'th')}" alt="">`:'<span class="iempty">Preview</span>'}
+async function editInsp(id,dr){
+ const old=id&&S.insp[id];if(id&&!old)return;
+ if(!dr){U.ifile=null;dr={url:old&&old.kind==='yt'?old.url||'':'',title:old?old.title||'':'',text:old?old.text||'':'',cat:old?old.cat||'':(U.icat||(icats()[0]||{}).id||'')}}
+ const cs=icats(),keepM=old&&old.kind!=='yt'&&(iMedia(old.id)||iWait(old.id));
+ const body=`<div class="iadd"><span class="ith" id="ipv">${iPrev(dr.url,old)}</span><div class="iadd2">
+<label class="fl">YouTube link<input id="iurl" type="url" inputmode="url" autocomplete="off" placeholder="Paste a YouTube link" value="${esc(dr.url)}"></label>
+<div class="ior"><span>or</span><label class="btn sm" for="infile">${keepM?'Pick another video or photo':'Pick a video or photo'}</label><input type="file" id="infile" accept="image/*,video/*" hidden></div>
+<p class="hint" id="infn">${U.ifile?esc(U.ifile.name):''}</p></div></div>
+<label class="fl">Title<input id="ititle" maxlength="80" autocomplete="off" value="${esc(dr.title)}" placeholder="Filled in from YouTube when it can be"></label>
+<label class="fl">Text<textarea id="itext" rows="3" maxlength="400" placeholder="A short note: why it helps, what to remember">${esc(dr.text)}</textarea></label>
+<label class="fl">Category<select id="icat">${cs.map(c=>`<option value="${esc(c.id)}"${c.id===dr.cat?' selected':''}>${esc(c.name)}</option>`).join('')}<option value=""${icatOf(dr.cat)?'':' selected'}>No category</option></select></label>
+<p class="hint" style="margin-bottom:0">The list shows the title and the first two lines of the text. Videos from your phone can be up to ${VID_SEC} seconds. Categories are set up on the Setup tab.</p>`;
+ const res=await ask(old?'Edit':'Add to Inspiration',body,[['cancel','Cancel'],['ok',old?'Save':'Add','pri']]);
+ if(res.k!=='ok'){U.ifile=null;return}
+ const v=res.v,url=String(v.iurl||'').trim(),f=U.ifile,text=String(v.itext||'').trim(),cat=v.icat||'';let title=String(v.ititle||'').trim();
+ const draft={url,title,text,cat},y=!f&&url?ytParse(url):null;
+ if(!f&&url&&!y){toast('That doesn’t look like a YouTube link');return editInsp(id,draft)}
+ if(!f&&!y&&!keepM){toast('Paste a YouTube link, or pick a video or photo');return editInsp(id,draft)}
+ if(!title&&y){toast('Getting the title from YouTube…');title=await ytTitle(y)}
+ if(!title){toast(y?'Couldn’t get the title from YouTube. Type one in.':'Give it a title');return editInsp(id,draft)}
+ const nid=id||uid(),now=Date.now(),oldM=old?(phMap().get(iKey(nid))||[]).slice():[];
+ const doc={id:nid,title:title.slice(0,80),text:text.slice(0,400),cat,created:old?old.created||now:now,upd:now};
+ let msg=old?'Saved':'Added to Inspiration';
+ if(f){
+  const isV=/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm|mkv|3gp)$/i.test(f.name||'');
+  if(isV){if(!db){toast('Sign in to add videos');return}doc.kind='v';put('insp',nid,doc);oldM.forEach(delMedia);queueVideo(f,iKey(nid),doc.title);msg=(old?'Saved':'Added')+'. The video is being prepared.'}
+  else{
+   let m,th;try{m=await shrinkImg(f,1280,.82);if(m.data.length>700000)m=await shrinkImg(f,1000,.7);th=await shrinkImg(f,400,.75)}
+   catch(e){toast('That picture couldn’t be read here. Try a JPG or PNG.');return editInsp(id,draft)}
+   const mid=uid();put('photos',mid,{id:mid,k:iKey(nid),name:doc.title,data:m.data,th:th.data,w:m.w,h:m.h,upd:now});oldM.forEach(delMedia);doc.kind='p';put('insp',nid,doc)}
+ }else if(y){doc.kind='yt';doc.url=ytWatch(y);put('insp',nid,doc);oldM.forEach(delMedia)}
+ else{doc.kind=old.kind;put('insp',nid,doc)}
+ U.ifile=null;if(IPVU){URL.revokeObjectURL(IPVU);IPVU=null}
+ if(U.view==='inspiration')render();if(U.iview===nid)renderIView();toast(msg);
+}
+async function delInsp(id){
+ const it=S.insp[id];if(!it)return;
+ const r=await ask('Delete this?',`<p>“${esc(it.title||'Untitled')}” is removed from Inspiration${it.kind==='yt'?'':', with its '+(it.kind==='v'?'video':'photo')}. This can’t be undone.</p>`,[['cancel','Cancel'],['ok','Delete','danger pri']]);
+ if(r.k!=='ok')return;
+ (phMap().get(iKey(id))||[]).slice().forEach(delMedia);put('insp',id,null);U.iview=null;renderIView();render();toast('Deleted');
+}
+function icatsPanel(){
+ const cs=icats(),n=id=>iList().filter(x=>x.cat===id).length;
+ return `<section class="panel" id="icatp"><h3>Inspiration categories</h3><p class="hint">Every video or picture on the Inspiration tab belongs to one of these. They show as filter buttons there, in this order. Tap a colour to change it.</p>
+${cs.map((c,i)=>`<div class="icrow"><button class="icsw" data-act="iccol" data-id="${esc(c.id)}" style="--k:${icol(c)}" aria-label="Change the colour of ${esc(c.name)}" title="Change colour"></button><input data-icid="${esc(c.id)}" value="${esc(c.name)}" maxlength="24" aria-label="Category name"><span class="fcount">${pl(n(c.id),'item')}</span><button class="btn icon" data-act="icup" data-id="${esc(c.id)}" aria-label="Move ${esc(c.name)} up" title="Move up"${i?'':' disabled'}>↑</button><button class="btn icon danger" data-act="icdel" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.name)}" title="Remove">✕</button></div>`).join('')}
+<button class="btn" data-act="icadd">+ Add category</button></section>`;
+}
+function saveICats(fn){const c=clone(C());c.icats=clone(icats());fn(c.icats);put('cfg','main',c);render()}
+
 /* ---------- saving ---------- */
 const LS='trainingPlanner.v1';
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
@@ -817,7 +993,9 @@ function subscribe(){
  const err=k=>()=>{st[k]=2;U.ready=true;setSync('slow');render()};
  unsubs.push(db.doc('cfg/main').onSnapshot(s=>{S.cfg=s.exists?s.data():null;got('cfg',s)},err('cfg')));
  unsubs.push(db.collection('photos').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});
-  const c=U.lctx,sig=()=>c&&U.lview==='detail'?ownPhotos(c.name).map(p=>p.id+p.upd).join():'',b4=sig();S.photos=o;PHX=null;if(c&&sig()!==b4){renderLib();refreshHow()}},()=>{}));
+  const c=U.lctx,sig=()=>c&&U.lview==='detail'?ownPhotos(c.name).map(p=>p.id+p.upd).join():'',b4=sig(),isig=()=>Object.values(S.photos).filter(p=>p&&String(p.k||'').startsWith('insp:')).map(p=>p.id+p.upd).sort().join(),ib4=isig();S.photos=o;PHX=null;if(c&&sig()!==b4){renderLib();refreshHow()}
+  if(isig()!==ib4){if(U.ready&&U.view==='inspiration')render();if(U.iview)renderIView()}},()=>{}));
+ unsubs.push(db.collection('insp').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.insp=o;if(U.ready&&(U.view==='inspiration'||U.view==='setup'))render();if(U.iview)renderIView()},()=>{}));
  unsubs.push(db.collection('reminders').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.reminders=o;if(!(s.metadata&&s.metadata.fromCache))U.remLive=true;seedEat();if(U.ready&&(U.view==='setup'||U.view==='week'))render()},()=>{}));
  unsubs.push(db.collection('habits').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});S.habits=o;if(U.ready&&(U.view==='week'||U.view==='history'))render()},()=>{}));
  unsubs.push(db.collection('push').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data(),{id:d.id})});S.push=o;checkDevice()},()=>{}));
@@ -1070,7 +1248,7 @@ function vSetup(){
  const c=C();
  return `<div class="bar"><h2>Setup</h2></div><div class="setup">
 ${remindersPanel()}<section class="panel" id="foldp"><h3>Folders and new workouts</h3><p class="hint">One folder per gym keeps each trainer’s programme together. Colours follow competition plates. New and imported workouts show up on the Workouts tab.</p><div class="row" style="margin-bottom:14px"><button class="btn pri" data-act="new">New workout</button><button class="btn" data-act="import">Import from Trainerize</button></div>${c.folders.map(f=>{const n=Object.values(S.workouts).filter(w=>w.folder===f.id).length;return `<div class="frow"><i class="plate" style="--p:${plateC(f.color)}"></i><input data-fid="${esc(f.id)}" data-ff="name" value="${esc(f.name)}" aria-label="Folder name" maxlength="40"><select data-fid="${esc(f.id)}" data-ff="color" aria-label="Folder colour">${PLATES.map(p=>`<option value="${p.k}"${p.k===f.color?' selected':''}>${p.n}</option>`).join('')}</select><div class="facts"><button class="btn sm fnew" data-act="new" data-folder="${esc(f.id)}">+ New in ${esc(f.name)}</button><small class="fcount">${pl(n,'workout')}</small><button class="btn sm danger" data-act="delfolder" data-fid="${esc(f.id)}"${n||c.folders.length<2?' disabled':''} title="${n?'Move or delete its workouts first':'Delete folder'}">Delete</button></div></div>`}).join('')}<button class="btn" data-act="addfolder">+ Add folder</button></section>
-${goalsPanel()}<section class="panel"><h3>Weight unit</h3><div class="seg" role="group" aria-label="Weight unit">${['lb','kg'].map(u=>`<button data-act="unit" data-u="${u}" aria-pressed="${c.unit===u}">${u}</button>`).join('')}</div><p class="hint">This changes the label only. Numbers you already entered stay as they are.</p></section>
+${goalsPanel()}${icatsPanel()}<section class="panel"><h3>Weight unit</h3><div class="seg" role="group" aria-label="Weight unit">${['lb','kg'].map(u=>`<button data-act="unit" data-u="${u}" aria-pressed="${c.unit===u}">${u}</button>`).join('')}</div><p class="hint">This changes the label only. Numbers you already entered stay as they are.</p></section>
 <section class="panel"><h3>Backup</h3><p class="hint">Your data is already stored in your account. A backup file is an extra copy you can keep anywhere, and it’s also how you bring data in from the Claude version.</p><div class="row"><button class="btn" data-act="savebk">Save backup file</button><label class="btn">Restore from file<input type="file" id="bkf" accept=".json,application/json" hidden></label><button class="btn" data-act="copybk">Copy as text</button><button class="btn" data-act="restore">Restore from the box</button></div><textarea id="bk" rows="4" placeholder="Paste a backup here to restore it" aria-label="Backup text"></textarea></section>
 <section class="panel"><h3>Account</h3><p class="hint">Signed in as <b>${esc(U.email||'you')}</b>. Everything syncs to each phone or computer where you sign in with this account, and works offline too.</p><button class="btn" data-act="signout">Sign out</button>${window.AccessGate&&AccessGate.isOwner()?`<button class="btn" data-act="access">Manage access${AccessGate.waiting()?` (${AccessGate.waiting()} waiting)`:''}</button>`:''}<p class="src">App version ${esc(APPV)}</p></section></div>`;
 }
@@ -1086,7 +1264,7 @@ function render(){
  if(mode==='out'){v.innerHTML=signInView();return}
  if(!U.ready){v.innerHTML='<p class="empty">Loading your workouts…</p>';return}
  const live=S.active&&U.view!=='week'&&U.sheet!=='log'?`<div class="note live"><span>Workout in progress: <b>${esc(S.active.name)}</b></span><button class="btn sm pri" data-act="resume">Resume</button></div>`:'';
- v.innerHTML=live+({week:vWeek,workouts:vWorkouts,history:vHistory,setup:vSetup}[U.view]||vWeek)();
+ v.innerHTML=live+({week:vWeek,workouts:vWorkouts,history:vHistory,inspiration:vInsp,setup:vSetup}[U.view]||vWeek)();
  $('#exnames').innerHTML=allNames().map(n=>`<option value="${esc(n)}"></option>`).join('');
  if(U.view==='week')fitWeek();
 }
@@ -1105,7 +1283,7 @@ function fitWeek(){
 {let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(U.view==='week')fitWeek()},120)})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(U.view==='week')fitWeek()});
 function go(v){if(location.hash.slice(1)!==v){try{location.hash=v}catch(e){}}U.view=v;render();window.scrollTo(0,0)}
-function readHash(){const h=location.hash.slice(1);if(['week','workouts','history','setup'].includes(h))U.view=h;else if(h==='exercises'){U.view='week';history.replaceState(null,'','#week')}}
+function readHash(){const h=location.hash.slice(1);if(['week','workouts','history','inspiration','setup'].includes(h))U.view=h;else if(h==='exercises'){U.view='week';history.replaceState(null,'','#week')}}
 
 /* ---------- dialogs ---------- */
 let dlgRes=null;
@@ -1381,7 +1559,7 @@ async function restore(){
  if(r.k!=='ok')return;
  const jobs=[];if(o.cfg&&Array.isArray(o.cfg.folders))jobs.push(['cfg','main',o.cfg]);
  if(o.videos&&Array.isArray(o.videos.list)){const have=new Set(((S.videos&&S.videos.list)||[]).map(v=>v.k)),add=o.videos.list.filter(v=>v&&v.k&&!have.has(v.k));if(add.length)jobs.push(['cfg','videos',{list:((S.videos&&S.videos.list)||[]).concat(add)}])}
- for(const c of ['workouts','plan','sessions','photos'])for(const [id,v] of Object.entries(o[c]||{}))if(v&&typeof v==='object'&&/^[\w.~:@+-]+$/.test(id))jobs.push([c,id,v]);
+ for(const c of ['workouts','plan','sessions','photos','insp'])for(const [id,v] of Object.entries(o[c]||{}))if(v&&typeof v==='object'&&/^[\w.~:@+-]+$/.test(id))jobs.push([c,id,v]);
  toast('Restoring…');for(const [c,id,v] of jobs){put(c,id,v);if(db)await waitIdle(c+'/'+id)}
  toast('Backup restored');render();
 }
@@ -1439,6 +1617,19 @@ const ACT={
  closeimp:()=>{if(U.ictl)U.ictl.abort();U.sheet=null;renderSheet()},
  howto:d=>openHowto(d.w,+d.i),
  remadd:()=>editReminder(null),
+ iadd:()=>editInsp(null),
+ iopen:d=>{U.iview=d.id;renderIView()},
+ ivclose:()=>{U.iview=null;renderIView()},
+ ivbg:(d,b,e)=>{if(e.target===b)ACT.ivclose()},
+ iedit:d=>editInsp(d.id),
+ idel:d=>delInsp(d.id),
+ icat:d=>{const c=$('.ichips'),sl=c?c.scrollLeft:0;U.icat=d.c||'';render();const n=$('.ichips');if(n)n.scrollLeft=sl},
+ icadd:()=>{let id='';saveICats(l=>{const used=new Set(l.map(c=>c.c));let c=0;while(used.has(c)&&c<ICOL.length)c++;id=uid();l.push({id,name:'New category',c:c<ICOL.length?c:l.length%ICOL.length})});const i=document.querySelector(`[data-icid="${id}"]`);if(i){i.focus();i.select()}},
+ iccol:d=>saveICats(l=>{const c=l.find(x=>x.id===d.id);if(c)c.c=((c.c||0)+1)%ICOL.length}),
+ icup:d=>saveICats(l=>{const i=l.findIndex(x=>x.id===d.id);if(i>0)[l[i-1],l[i]]=[l[i],l[i-1]]}),
+ icdel:async d=>{const c=icatOf(d.id);if(!c)return;const n=iList().filter(x=>x.cat===d.id).length;
+  if(n){const r=await ask('Remove “'+c.name+'”?',`<p>${pl(n,'item')} ${n===1?'is':'are'} in this category. ${n===1?'It stays':'They stay'} on the Inspiration tab, without a category.</p>`,[['cancel','Cancel'],['ok','Remove','danger pri']]);if(r.k!=='ok')return}
+  if(U.icat===d.id)U.icat='';saveICats(l=>{const i=l.findIndex(x=>x.id===d.id);if(i>=0)l.splice(i,1)});toast('Category removed')},
  eat:d=>{const cur=eatOf(d.day),v=d.v==='1';setEat(d.day,cur===v?null:v)},
  eatday:d=>{const cur=eatOf(d.day);setEat(d.day,cur===null?true:cur===true?false:null)},
  remday:d=>remMenu(d.date,d.rid),
@@ -1475,7 +1666,7 @@ const ACT={
  dlgbg:(d,b,e)=>{if(e.target===b)closeDlg('cancel')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b.dataset,b,e)});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(dlgRes){closeDlg('cancel');return}if(U.lview){ACT.libclose();return}if(U.sheet==='import')ACT.closeimp();else if(U.sheet==='edit')ACT.closeedit();else if(U.sheet==='log')ACT.minimize()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(dlgRes){closeDlg('cancel');return}if(U.lview){ACT.libclose();return}if(U.iview){ACT.ivclose();return}if(U.sheet==='import')ACT.closeimp();else if(U.sheet==='edit')ACT.closeedit();else if(U.sheet==='log')ACT.minimize()});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(U.pending)render()},0));
 $('#sheet').addEventListener('input',e=>{const t=e.target;if(U.sheet==='edit')edInput(t);else if(U.sheet==='log'&&S.active){if(t.id==='l-note')S.active.note=t.value;else if(t.dataset.s!==undefined){const e=S.active.ex[+t.dataset.i];if(e)setField(e,+t.dataset.i,+t.dataset.s,t.dataset.f,t.value,true)}setActive(S.active)}else if(U.sheet==='import'&&t.id==='i-text')U.itext=t.value});
 $('#sheet').addEventListener('change',e=>{const t=e.target;if(U.sheet==='edit'&&(t.dataset.f==='type'||t.dataset.f==='ss')){edInput(t);renderSheet()}
@@ -1483,6 +1674,11 @@ $('#sheet').addEventListener('change',e=>{const t=e.target;if(U.sheet==='edit'&&
 $('#view').addEventListener('change',e=>{const t=e.target;if(t.id==='mindt'){const c=clone(C()),n=+t.value;c.mindful=Object.assign({},c.mindful,{target:n});put('cfg','main',c);render();toast(n?'Mindful eating target: '+n+' of 7 days':'Mindful eating hidden');return}if(t.dataset.gid){const id=t.dataset.gid,f=t.dataset.gf;saveGoals(gs=>{const g=gs.find(x=>x.id===id);if(!g)return;if(f==='cat')g.cat=t.value;else if(f==='n')g.n=Math.max(0,num(t.value));else if(f==='name')g.name=t.value.trim();else if(f==='what'){if(t.value==='d:'){if(g.kind!=='d'){g.kind='d';g.name=''}delete g.wid}else{g.kind='w';g.name=t.value.slice(2);const w=Object.values(S.workouts).find(x=>key(x.name)===key(g.name));if(w)g.wid=w.id;else delete g.wid}}});return}if(t.id==='bkf'&&t.files&&t.files[0]){t.files[0].text().then(x=>{const b=$('#bk');if(b){b.value=x;restore()}});t.value='';return}if(!t.dataset.fid)return;const c=clone(C()),f=c.folders.find(x=>x.id===t.dataset.fid);if(!f)return;if(t.dataset.ff==='name'){const v=t.value.trim();if(!v){t.value=f.name;return}f.name=v.slice(0,40)}else f.color=t.value;put('cfg','main',c);render()});
 $('#view').addEventListener('input',e=>{if(e.target.id==='hx'){U.hx=e.target.value;$('#hxout').innerHTML=progHtml(U.hx)}});
 $('#lib').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vurl'){e.preventDefault();ACT.vidsave()}});
+$('#dlg').addEventListener('change',e=>{if(e.target.id!=='infile')return;const f=e.target.files&&e.target.files[0];if(!f)return;U.ifile=f;const u=$('#iurl');if(u)u.value='';const n=$('#infn');if(n)n.textContent=f.name;const pv=$('#ipv');if(pv)pv.innerHTML=iPrevFile(f);e.target.value=''});
+$('#dlg').addEventListener('input',e=>{if(e.target.id!=='iurl')return;if(U.ifile){U.ifile=null;const n=$('#infn');if(n)n.textContent=''}clearTimeout(U.iuT);
+ U.iuT=setTimeout(()=>{const y=ytParse(e.target.value),pv=$('#ipv');if(pv)pv.innerHTML=y?`<img class="yt" src="${ytImg(y)}" alt="">`:'<span class="iempty">Preview</span>';
+  const ti=$('#ititle');if(y&&ti&&!ti.value.trim())ytTitle(y).then(t=>{const x=$('#ititle');if(t&&x&&!x.value.trim()&&ytParse(($('#iurl')||{}).value||'')){x.value=t}})},300)});
+$('#view').addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.icid)return;const v=t.value.trim().slice(0,24),c=icatOf(t.dataset.icid);if(!c)return;if(!v){t.value=c.name;return}if(v!==c.name)saveICats(l=>{const x=l.find(y=>y.id===t.dataset.icid);if(x)x.name=v})});
 $('#lib').addEventListener('change',e=>{if(e.target.id==='phfile'){addMedia(e.target.files);e.target.value=''}});
 const phOpen=()=>U.lview==='detail'&&U.lctx&&key(U.lctx.name)&&$('#ownph');
 const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
@@ -1495,7 +1691,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-27.1';
+const APPV='2026-12-27.2';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
@@ -1504,7 +1700,7 @@ function fbDb(fsx,uid){
   onSnapshot:(next,err)=>F.onSnapshot(F.query(F.collection(fsx,base+p),...cons),{includeMetadataChanges:true},x=>next({docs:x.docs.map(wrap),metadata:x.metadata}),err)});
  return {doc:p=>{const r=F.doc(fsx,base+p);return {get:async()=>wrap(await F.getDoc(r)),set:d=>F.setDoc(r,d),delete:()=>F.deleteDoc(r),onSnapshot:(next,err)=>F.onSnapshot(r,{includeMetadataChanges:true},x=>next(wrap(x)),err)}},collection:p=>mkq(p,[])};
 }
-const backupText=()=>JSON.stringify({app:'training-planner',v:1,cfg:C(),videos:S.videos||{list:[]},workouts:S.workouts,plan:S.plan,sessions:S.sessions,photos:Object.fromEntries(Object.entries(S.photos).filter(([,p])=>!isVid(p)))});
+const backupText=()=>JSON.stringify({app:'training-planner',v:1,cfg:C(),videos:S.videos||{list:[]},workouts:S.workouts,plan:S.plan,sessions:S.sessions,photos:Object.fromEntries(Object.entries(S.photos).filter(([,p])=>!isVid(p))),insp:S.insp});
 function signInView(){return `<section class="signin"><h2>Sign in to your training</h2><p class="hint">Your workouts sync between your phone and your laptop. Use the same sign-in on every device.</p>
 <button class="btn pri wide" data-act="gsign">Continue with Google</button>
 <details${U.emailOpen?' open':''}><summary>Use email and password instead</summary>
@@ -1562,7 +1758,7 @@ function start(){
   if(user){if(U.uid===user.uid)return;U.uid=user.uid;U.email=user.email||'';db=fbDb(fs,user.uid);mode='cloud';U.ready=false;render();
    const go=()=>{if(U.uid!==user.uid)return;subscribe();loadActive();render()};
    if(window.AccessGate)AccessGate.check(user).then(go);else go()}
-  else{if(window.AccessGate)AccessGate.reset();unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;U.uid=null;U.email='';mode='out';S.cfg=null;S.videos=null;VIDX=null;S.workouts={};S.plan={};S.sessions={};S.photos={};PHX=null;S.reminders={};S.push={};S.pushKey=null;S.habits={};U.dev=null;U.seeded=false;U.remLive=false;U.cfgLive=false;S.active=null;IDX=null;U.sheet=null;renderSheet();U.ready=true;render()}
+  else{if(window.AccessGate)AccessGate.reset();unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;U.uid=null;U.email='';mode='out';S.cfg=null;S.videos=null;VIDX=null;S.workouts={};S.plan={};S.sessions={};S.photos={};PHX=null;S.insp={};U.iview=null;renderIView();S.reminders={};S.push={};S.pushKey=null;S.habits={};U.dev=null;U.seeded=false;U.remLive=false;U.cfgLive=false;S.active=null;IDX=null;U.sheet=null;renderSheet();U.ready=true;render()}
  });
 }
 start();

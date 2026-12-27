@@ -1,8 +1,9 @@
 // justTrain service worker: makes the app installable and usable offline.
 // Bump VERSION on every release so installed apps notice the update and show "Update now".
-const VERSION = '2026-12-27.1';
+const VERSION = '2026-12-27.2';
 const SHELL = 'tp-shell-' + VERSION;
 const FONTS = 'tp-fonts-1';
+const THUMBS = 'tp-thumbs-1';
 const FILES = ['./', 'index.html', 'fb.js', 'access.js', 'config.js', 'manifest.webmanifest',
   'img/bg.webp', 'icons/jt2-192.png', 'icons/jt2-512.png', 'icons/jt2-apple-180.png', 'icons/badge-96.png'];
 
@@ -33,6 +34,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') { e.respondWith(cacheFirst(FONTS, req)); return; }
+  // YouTube thumbnails on the Inspiration tab, kept so they show offline too
+  if (u.hostname === 'i.ytimg.com') { e.respondWith(cacheFirst(THUMBS, req)); return; }
   if (u.origin !== location.origin) return;
   if (req.mode === 'navigate') {
     e.respondWith(caches.open(SHELL).then(c => c.match('index.html')).then(hit => hit || fetch(req)));

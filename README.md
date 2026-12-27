@@ -1,6 +1,6 @@
 # justTrain
 
-A personal gym training app: plan workouts per gym, schedule them on a week board, log sets with a rest timer, track progress, and keep your own how-to photos and videos per exercise. Installable on Android and laptops (it's a Progressive Web App) and works offline. Data syncs between devices through Firebase.
+A personal gym training app: plan workouts per gym, schedule them on a week board, log sets with a rest timer, track progress, keep your own how-to photos and videos per exercise, and collect videos and pictures that keep you going on the Inspiration tab. Installable on Android and laptops (it's a Progressive Web App) and works offline. Data syncs between devices through Firebase.
 
 ## Files
 
@@ -61,6 +61,7 @@ service cloud.firestore {
 - `photos/{id}`: your own photos, one per document: `{k, name, data, th, w, h, upd}`. `k` is the exercise name in lower case, `data` a JPEG (max 1280 px) and `th` a small thumbnail, both as data URLs, so no Firebase Storage is needed. Up to 6 per exercise
 - Your own videos are `photos/{id}` documents with `kind: 'v'`, a poster frame in `data`, and `dur, size, mime, parts`. The video itself is split into `vparts/{id}-{n}` documents of about 680 KB (`{v, i, d}`, base64). Files over 5 MB, or not MP4/WebM, are shrunk in the browser first (720 px, played through once and re-recorded, up to 90 seconds). Up to 3 per exercise. Backup files leave videos out
 - `workouts/{id}`: workout templates (`ex` = exercises, each with `sets`, `rest`, `ss` = superset with next, `focus` = str/end/mob/sta override; empty means auto-detected from the name and type, with stretches counted as mobility)
+- `insp/{id}`: the Inspiration tab, one document per item: `{id, title, text, cat, kind, url?, created, upd}`. `kind` is `yt` (a YouTube link in `url`), `p` (a photo) or `v` (a video). A photo or video is a `photos/{id}` document with `k: 'insp:<item id>'` (videos keep their pieces in `vparts`, like exercise videos). `cat` is a category id from `cfg/main.icats` (`[{id, name, c}]`, `c` = colour 0–7; defaults live in `DEF_ICATS` in index.html until edited in Setup). Today's pick is a shuffled round through all items, the same all day on every device
 - `plan/{YYYY-MM-DD}`: workouts scheduled on a day
 - `sessions/{id}`: logged workouts with the sets that were done. Workouts logged for an earlier day (Week → tap the workout → Log as done, or History → Log a past workout) get that date, a 12:00 start and an estimated duration
 - `reminders/{id}`: `{days: [0-6, 0 = Sunday], time: 'HH:MM', tz, wid ('' = today's planned workout), kind ('eat' = Mindful eating check-in), on, last, created}`. Workout reminders also show on the Week board from `created` on
