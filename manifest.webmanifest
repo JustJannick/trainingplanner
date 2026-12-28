@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "justTrain",
-  "short_name": "justTrain",
-  "description": "Plan, log and track your gym workouts.",
+  "name": "justHealth",
+  "short_name": "justHealth",
+  "description": "Plan and track your workouts, habits and inspiration.",
   "start_url": "./#week",
   "scope": "./",
   "display": "standalone",

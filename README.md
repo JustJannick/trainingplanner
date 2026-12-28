@@ -1,4 +1,6 @@
-# justTrain
+# justHealth
+
+(Called justTrain until December 2026. The repository and web address keep the name trainingplanner.)
 
 A personal gym training app: plan workouts per gym, schedule them on a week board, log sets with a rest timer, track progress, keep your own how-to photos and videos per exercise, and collect videos and pictures that keep you going on the Inspiration tab. Installable on Android and laptops (it's a Progressive Web App) and works offline. Data syncs between devices through Firebase.
 
@@ -37,7 +39,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/appAccess/$(request.auth.uid)).data.status == 'approved');
     }
 
-    // Each person's own data (justTrain and Accomplishments): only them, and only once approved.
+    // Each person's own data (justHealth and Accomplishments): only them, and only once approved.
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid && isApproved();
     }
@@ -73,7 +75,7 @@ service cloud.firestore {
 
 ## Reminders
 
-Reminders arrive as normal notifications on your phone or computer, even when justTrain is closed. Tapping one opens the app and starts that workout. Set them in **Setup → Reminders**.
+Reminders arrive as normal notifications on your phone or computer, even when justHealth is closed. Tapping one opens the app and starts that workout. Set them in **Setup → Reminders**.
 
 Web apps can't schedule notifications on the device itself, so a small helper sends them: the **Reminders** GitHub Action in this repository. It runs every 5 minutes, reads your reminders from Firestore and sends a push to each device that has notifications on. It costs nothing (Actions are free for public repositories, and Firebase Cloud Messaging is free).
 
@@ -82,14 +84,14 @@ Web apps can't schedule notifications on the device itself, so a small helper se
 1. **Get a key for the helper.** In the [Firebase console](https://console.firebase.google.com/), open the `trainingplanner` project, click the gear ⚙ → **Project settings** → **Service accounts** → **Generate new private key** → **Generate key**. A `.json` file downloads. It's a password for your database, so don't share it or put it in a chat.
 2. **Give it to GitHub.** In this repository, go to **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Name: `FIREBASE_SA`. Secret: open the downloaded file in a text editor (Notepad is fine), select everything, copy and paste it. Click **Add secret**.
 3. **Run it once now.** Go to the **Actions** tab. If GitHub asks, click **I understand my workflows, go ahead and enable them**. Click **Reminders** → **Run workflow** → **Run workflow**. After about a minute it shows a green tick. This first run creates the notification keys and shares the public one with the app.
-4. **Turn on notifications** on each phone or computer: in justTrain, **Setup → Reminders → Turn on notifications**, then **Allow**. Use **Show a test notification** to check it.
+4. **Turn on notifications** on each phone or computer: in justHealth, **Setup → Reminders → Turn on notifications**, then **Allow**. Use **Show a test notification** to check it.
 5. Delete the downloaded `.json` file. GitHub keeps the secret encrypted.
 
 ### On-time trigger (recommended)
 
 GitHub's own 5-minute schedule is best effort: it can start runs late, and on new accounts it sometimes doesn't start them at all. A free external timer makes it dependable: [cron-job.org](https://cron-job.org) asks GitHub to run the helper every 5 minutes.
 
-1. **Make a GitHub token that can only start this workflow.** GitHub → your picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**. Name: `justTrain reminders`. Expiration: the longest offered. Repository access: **Only select repositories** → `trainingplanner`. Permissions → Repository permissions → **Actions: Read and write**. **Generate token** and copy it (starts with `github_pat_`; GitHub shows it only once).
+1. **Make a GitHub token that can only start this workflow.** GitHub → your picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**. Name: `justHealth reminders`. Expiration: the longest offered. Repository access: **Only select repositories** → `trainingplanner`. Permissions → Repository permissions → **Actions: Read and write**. **Generate token** and copy it (starts with `github_pat_`; GitHub shows it only once).
 2. **Create the timer.** Sign up at cron-job.org, then **Create cronjob**:
    - URL: `https://api.github.com/repos/JustJannick/trainingplanner/actions/workflows/reminders.yml/dispatches`
    - Execution schedule: **Every 5 minutes**

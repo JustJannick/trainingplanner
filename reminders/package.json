@@ -1,8 +1,8 @@
 {
-  "name": "justtrain-reminders",
+  "name": "justhealth-reminders",
   "private": true,
   "type": "module",
-  "description": "Sends justTrain workout reminders as web push notifications. Run by .github/workflows/reminders.yml.",
+  "description": "Sends justHealth workout reminders as web push notifications. Run by .github/workflows/reminders.yml.",
   "engines": { "node": ">=20" },
   "scripts": { "send": "node send.mjs", "test": "node test.mjs" },
   "dependencies": {

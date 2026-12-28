@@ -1,6 +1,6 @@
-// justTrain service worker: makes the app installable and usable offline.
+// justHealth service worker: makes the app installable and usable offline.
 // Bump VERSION on every release so installed apps notice the update and show "Update now".
-const VERSION = '2026-12-27.2';
+const VERSION = '2026-12-28.1';
 const SHELL = 'tp-shell-' + VERSION;
 const FONTS = 'tp-fonts-1';
 const THUMBS = 'tp-thumbs-1';
@@ -53,7 +53,7 @@ self.addEventListener('push', e => {
   const wid = d.wid || '';
   const start = !eat && d.start !== false;
   e.waitUntil(self.registration.showNotification(d.title || (eat ? 'Mindful eating' : 'Time to train'), {
-    body: d.body || (eat ? 'Did you eat mindfully today?' : 'Tap to open justTrain'),
+    body: d.body || (eat ? 'Did you eat mindfully today?' : 'Tap to open justHealth'),
     icon: 'icons/jt2-192.png',
     badge: 'icons/badge-96.png',
     tag: d.tag || (eat ? 'jt-eat' : 'jt-reminder'),
@@ -61,11 +61,11 @@ self.addEventListener('push', e => {
     timestamp: d.at || Date.now(),
     data: eat ? { kind: 'eat', day: d.day || '' } : { wid, start },
     actions: eat ? [{ action: 'yes', title: 'Yes' }, { action: 'no', title: 'No' }]
-      : [{ action: 'start', title: wid && start ? 'Start workout' : 'Open justTrain' }]
+      : [{ action: 'start', title: wid && start ? 'Start workout' : 'Open justHealth' }]
   }));
 });
 
-// Tapping a notification opens justTrain. A workout reminder starts that workout; the Mindful eating
+// Tapping a notification opens justHealth. A workout reminder starts that workout; the Mindful eating
 // buttons save the answer; tapping the Mindful eating text just opens the Weekly Goals.
 self.addEventListener('notificationclick', e => {
   e.notification.close();

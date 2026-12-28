@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>justTrain</title>
-<meta name="application-name" content="justTrain">
-<meta name="apple-mobile-web-app-title" content="justTrain">
+<title>justHealth</title>
+<meta name="application-name" content="justHealth">
+<meta name="apple-mobile-web-app-title" content="justHealth">
 <meta name="theme-color" content="#1747c9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Plan, log and track your gym workouts.">
@@ -48,6 +48,7 @@ button{font:inherit}
 .top{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) max(5vw,16px) 0}
 .top-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
 .top h1{font:800 clamp(32px,5vw,44px)/1.05 var(--disp);letter-spacing:-.01em;margin:0}
+.top h1 .lt{font-weight:700;opacity:.75}
 .pill{margin-left:auto;font-size:14px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.16);white-space:nowrap}
 .tabs{display:flex;gap:4px;width:100%;margin-top:14px}
 .tabs a{color:#fff;opacity:.85;text-decoration:none;font:700 19px/1 var(--disp);padding:12px 18px 13px;border-radius:12px 12px 0 0}
@@ -533,7 +534,7 @@ main{padding-top:12px}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in"><h1>justTrain</h1><span class="pill" id="pill" role="status">Loading…</span>
+<header class="top"><div class="top-in"><h1><span class="lt">just</span>Health</h1><span class="pill" id="pill" role="status">Loading…</span>
 <nav class="tabs" aria-label="Sections"><a href="#week">Week</a><a href="#workouts">Workouts</a><a href="#history">History</a><a href="#inspiration">Inspiration</a><a href="#setup">Setup</a></nav></div></header>
 <main><div class="in" id="view"><p class="empty">Loading your workouts…</p></div></main>
 <div id="sheet"></div>
@@ -1209,8 +1210,8 @@ function remindersPanel(){
  const rows=rs.map(r=>`<div class="rrow${r.on?'':' off'}"><button class="rtxt" data-act="remedit" data-id="${esc(r.id)}" aria-label="Edit reminder"><b>${esc(remTime(r.time))}</b><span>${esc(remDays(r.days))}</span><small>${esc(remWhat(r))}</small></button><label class="tgl" title="${r.on?'On':'Off'}"><input type="checkbox" data-act="remtoggle" data-id="${esc(r.id)}"${r.on?' checked':''} aria-label="Reminder at ${esc(remTime(r.time))} on"><span></span></label></div>`).join('');
  let dev='';
  if(!S.pushKey)dev=`<p class="hint"><b>One-time setup needed.</b> Reminders are sent by a small helper in your GitHub repository. Follow the steps in <a href="https://github.com/JustJannick/trainingplanner#reminders" target="_blank" rel="noopener">the setup guide</a>; it takes about 5 minutes. You can add reminders now; they start once the setup is done.</p>`;
- else if(d.state==='unsupported')dev='<p class="hint">This browser can’t receive notifications from web apps. On Android, open justTrain in Chrome or install it to the home screen.</p>';
- else if(d.state==='blocked')dev='<p class="hint">Notifications are blocked for justTrain on this device. Allow them in the browser’s site settings (or Android Settings → Apps → justTrain → Notifications), then come back.</p>';
+ else if(d.state==='unsupported')dev='<p class="hint">This browser can’t receive notifications from web apps. On Android, open justHealth in Chrome or install it to the home screen.</p>';
+ else if(d.state==='blocked')dev='<p class="hint">Notifications are blocked for justHealth on this device. Allow them in the browser’s site settings (or Android Settings → Apps → justHealth → Notifications), then come back.</p>';
  else if(d.state==='on')dev=`<p><span class="ok">${CHECK} Notifications are on for this ${devKind()}.</span></p><div class="row"><button class="btn" data-act="notiftest">Show a test notification</button><button class="btn" data-act="notifoff">Turn off on this ${devKind()}</button></div>`;
  else dev=`<p class="hint">${nDev?`Reminders go to ${nDev} other device${nDev>1?'s':''}. `:''}Turn on notifications to get reminders on this ${devKind()}.</p><button class="btn pri" data-act="notifon">Turn on notifications</button>`;
  const devs=Object.values(S.push).sort((a,b)=>(a.upd||0)-(b.upd||0));
@@ -1657,7 +1658,7 @@ const ACT={
  ereset:()=>emailAuth('reset'),
  access:()=>{if(window.AccessGate)AccessGate.openPanel()},
  signout:async()=>{const r=await ask('Sign out?','<p>Your data stays safe in your account. Sign in again to see it.</p>',[['cancel','Cancel'],['ok','Sign out','pri']]);if(r.k!=='ok')return;try{localStorage.removeItem('tp.active')}catch(e){}FB.signOut(auth)},
- savebk:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));a.download='justtrain-backup-'+ds(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Backup file saved to your downloads')},
+ savebk:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));a.download='justhealth-backup-'+ds(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Backup file saved to your downloads')},
  doupdate:()=>{if(U.upd)U.upd.postMessage('skip');else location.reload()},
  addgoal:()=>{saveGoals(gs=>gs.push({id:uid(),cat:'str',kind:'w',name:(Object.values(S.workouts)[0]||{}).name||'',n:1}))},
  delgoal:d=>saveGoals(gs=>{const i=gs.findIndex(x=>x.id===d.gid);if(i>=0)gs.splice(i,1)}),
@@ -1691,7 +1692,7 @@ $('#view').addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matche
 window.addEventListener('hashchange',()=>{readHash();render()});
 setInterval(()=>{if(!S.active)return;if(U.sheet==='log'){const el=$('#elapsed');if(el)el.textContent=fmtDur(Date.now()-S.active.start)}updateTimers()},250);
 
-const APPV='2026-12-27.2';
+const APPV='2026-12-28.1';
 let auth=null,fs=null,unsubs=[];
 function fbDb(fsx,uid){
  const F=window.FB,base='users/'+uid+'/';
@@ -1753,7 +1754,7 @@ function start(){
  try{fs=FB.initializeFirestore(app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()}),ignoreUndefinedProperties:true})}
  catch(e){fs=FB.initializeFirestore(app,{ignoreUndefinedProperties:true})}
  // New accounts need the owner's approval before they can use the app (see access.js and the Firestore rules)
- if(window.AccessGate)AccessGate.init({FB,fs,app:'justTrain',signOut:()=>FB.signOut(auth),accent:'var(--pri)',accentInk:'#fff',font:'Barlow,system-ui,sans-serif'});
+ if(window.AccessGate)AccessGate.init({FB,fs,app:'justHealth',signOut:()=>FB.signOut(auth),accent:'var(--pri)',accentInk:'#fff',font:'Barlow,system-ui,sans-serif'});
  FB.onAuthStateChanged(auth,user=>{
   if(user){if(U.uid===user.uid)return;U.uid=user.uid;U.email=user.email||'';db=fbDb(fs,user.uid);mode='cloud';U.ready=false;render();
    const go=()=>{if(U.uid!==user.uid)return;subscribe();loadActive();render()};

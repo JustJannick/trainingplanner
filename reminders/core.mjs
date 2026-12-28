@@ -1,4 +1,4 @@
-// justTrain reminders: the logic. send.mjs connects it to Firestore and web push.
+// justHealth reminders: the logic. send.mjs connects it to Firestore and web push.
 //
 // Data (all under users/{uid}/, written by the app):
 //   reminders/{id}  {days: [0-6, 0 = Sunday], time: 'HH:MM', tz: 'America/Chicago', wid: workout id or '' for
@@ -87,7 +87,7 @@ export async function run({ db, push, genKeys, test = false, now = () => Date.no
   // Test mode (Run workflow → tick "Send a test notification"): one test to every device, nothing else.
   if (test) {
     const subs = await db.collectionGroup('push').get();
-    const payload = { title: 'Test from the reminder helper', body: 'Reminders can reach this device. Tap to open justTrain.', wid: '', start: false, tag: 'jt-test-server', at: now() };
+    const payload = { title: 'Test from the reminder helper', body: 'Reminders can reach this device. Tap to open justHealth.', wid: '', start: false, tag: 'jt-test-server', at: now() };
     let n = 0;
     for (const s of subs.docs) {
       const seg = s.ref.path.split('/');
@@ -106,7 +106,7 @@ export async function run({ db, push, genKeys, test = false, now = () => Date.no
     return out;
   }
 
-  // 2. Tell each justTrain user the public key, so the app can turn notifications on.
+  // 2. Tell each justHealth user the public key, so the app can turn notifications on.
   const cfg = await db.collectionGroup('cfg').get();
   const users = new Map();
   for (const d of cfg.docs) {

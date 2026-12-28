@@ -1,4 +1,4 @@
-# Sends justTrain workout reminders as phone/computer notifications.
+# Sends justHealth workout reminders as phone/computer notifications.
 # Runs every 5 minutes (off the busy :00 minute). Needs the FIREBASE_SA secret; see "Reminders" in README.md.
 # Until that secret exists, each run stops after the first step.
 name: Reminders

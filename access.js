@@ -1,4 +1,4 @@
-/* Access approval for JustJannick's apps (Accomplishments and justTrain).
+/* Access approval for JustJannick's apps (Accomplishments and justHealth).
  *
  * Signing in isn't enough to use an app: the owner has to approve each new person first.
  * The real lock is in the Firestore security rules (see the setup guide). This script is
@@ -6,7 +6,7 @@
  * app by itself once they're approved, and gives the owner a panel to approve, deny or
  * remove people. The same file is used by both apps.
  *
- *   AccessGate.init({FB, fs, app: 'justTrain', signOut, accent, accentInk, font, scheme})
+ *   AccessGate.init({FB, fs, app: 'justHealth', signOut, accent, accentInk, font, scheme})
  *   await AccessGate.check(user)   resolves once this person may use the app
  *   AccessGate.reset()             call when the person signs out
  *   AccessGate.isOwner()           true for the owner
@@ -209,7 +209,7 @@
     const sec = (title, list, none) => `<h3>${title} (${list.length})</h3>${list.length ? list.map(row).join('') : `<p class="ag-none">${none}</p>`}`;
     const card = panel.querySelector('.ag-card'), y = card ? card.scrollTop : 0;
     panel.innerHTML = `<div class="ag-card"><h2 id="ag-ptitle">Who can use your apps</h2>
-      <p>New people sign in, then wait here until you approve them. Approval covers both Accomplishments and justTrain. You always have access.</p>
+      <p>New people sign in, then wait here until you approve them. Approval covers both Accomplishments and justHealth. You always have access.</p>
       ${sec('Waiting for approval', by('pending'), 'No one is waiting.')}
       ${sec('Approved', by('approved'), 'No one else has access yet.')}
       ${by('denied').length ? sec('No access', by('denied'), '') : ''}
